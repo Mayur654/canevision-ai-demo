@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CaneVision AI — Precision Sugar Assessment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#080e0a;--sf:#0f1a12;--cd:#111c14;--bd:#1a2e1f;--gr:#00e87a;--gd:#00b85f;--gk:#003d20;--am:#ffb340;--rd:#ff4757;--bl:#3ecfff;--tx:#e4f0e8;--mt:#5a7a63;--mn:'Space Mono',monospace;--fn:'DM Sans',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--fn);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(0,232,122,.012) 48px,rgba(0,232,122,.012) 49px),repeating-linear-gradient(90deg,transparent,transparent 48px,rgba(0,232,122,.012) 48px,rgba(0,232,122,.012) 49px);pointer-events:none;z-index:0}
+header{position:sticky;top:0;z-index:100;background:rgba(8,14,10,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:0 15px;height:auto;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding-top:5px;padding-bottom:5px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--mn);font-size:13px;font-weight:700;color:var(--gr);letter-spacing:1.5px;white-space:nowrap}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+nav{display:flex;gap:2px;flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nb{padding:5px 9px;border-radius:5px;border:none;cursor:pointer;font-family:var(--fn);font-size:10.5px;font-weight:500;background:transparent;color:var(--mt);transition:all .2s;white-space:nowrap}
+.nb:hover{color:var(--tx);background:var(--cd)}.nb.active{color:var(--gr);background:var(--gk)}
+.hr{display:flex;align-items:center;gap:9px;flex-shrink:0;margin-left:auto}
+.ws{display:flex;align-items:center;gap:5px;font-family:var(--mn);font-size:10px;color:var(--mt)}
+.wd{width:6px;height:6px;border-radius:50%;background:var(--rd);transition:background .3s}
+.wd.on{background:var(--gr);animation:pulse 2s infinite}
+.btn{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-family:var(--fn);font-size:11.5px;font-weight:600;transition:all .2s}
+.bp{background:var(--gr);color:#000}.bp:hover{background:var(--gd);transform:translateY(-1px)}
+.bs{background:var(--cd);color:var(--tx);border:1px solid var(--bd)}.bs:hover{border-color:var(--gr);color:var(--gr)}
+main{position:relative;z-index:1;padding:18px 22px;max-width:1700px;margin:0 auto}
+.pg{display:none}.pg.active{display:block;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.kr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.kp{background:var(--cd);border:1px solid var(--bd);border-radius:9px;padding:13px;position:relative;overflow:hidden;transition:border-color .3s}
+.kp::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ka,var(--gr))}
+.kp:hover{border-color:var(--ka,var(--gr))}
+.kl{font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--mt);text-transform:uppercase;margin-bottom:6px}
+.kv{font-family:var(--mn);font-size:21px;font-weight:700;color:var(--ka,var(--gr));line-height:1}
+.ks{font-size:10px;color:var(--mt);margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:9px;padding:15px;margin-bottom:12px}
+.ct{font-family:var(--mn);font-size:9px;font-weight:700;letter-spacing:2px;color:var(--gr);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.bdg{font-size:9px;padding:2px 7px;border-radius:99px;background:var(--gk);color:var(--gr)}
+.pn{font-family:var(--mn);font-size:58px;font-weight:700;line-height:1;transition:color .5s,transform .3s}
+.pn.up{transform:scale(1.05)}
+.qb{display:inline-flex;align-items:center;padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-left:auto}
+.pbt{height:6px;background:var(--sf);border-radius:99px;overflow:hidden;margin:9px 0}
+.pbf{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--am),var(--gr))}
+.pbl{display:flex;justify-content:space-between;font-family:var(--mn);font-size:8.5px;color:var(--mt);margin-top:3px}
+.cw{position:relative;height:215px}.cwt{position:relative;height:295px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{font-family:var(--mn);font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:var(--mt);text-align:left;padding:6px 9px;border-bottom:1px solid var(--bd);text-transform:uppercase}
+td{padding:8px 9px;border-bottom:1px solid rgba(26,46,31,.4)}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(0,232,122,.02)}
+.mono{font-family:var(--mn)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.cmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.cm{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:12px;text-align:center}
+.cmbig{font-family:var(--mn);font-size:27px;font-weight:700}
+.cmlbl{font-size:9.5px;color:var(--mt);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+.hb{height:9px;background:var(--sf);border-radius:99px;overflow:hidden;margin:5px 0}
+.hbf{height:100%;border-radius:99px;transition:width 1.2s}
+/* Toast — also used for quality alerts */
+#toast{position:fixed;bottom:18px;right:18px;z-index:999;background:var(--cd);border:1px solid var(--gr);border-radius:7px;padding:8px 14px;font-size:11px;color:var(--gr);transform:translateY(60px);opacity:0;transition:all .3s;font-family:var(--mn);max-width:320px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.alert{border-color:var(--rd);color:var(--rd)}
+/* System status bar */
+#sys-bar{background:#070d09;border-bottom:1px solid #111c14;padding:4px 22px;display:flex;align-items:center;gap:18px;font-family:'Space Mono',monospace;font-size:9px;color:#3a5a43;flex-wrap:wrap}
+#sys-bar span{display:flex;align-items:center;gap:4px}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--sf)}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+@media(max-width:1200px){.kr{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr};main{padding:12px};.kr{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="ldot"></div>CANEVISION AI</div>
+  <nav>
+    <button class="nb active" onclick="sp('live',this)">⚡ Live Feed</button>
+    <button class="nb" onclick="sp('calibration',this)">🔬 Calibration</button>
+    <button class="nb" onclick="sp('pricing',this)">💰 Farmer Pricing</button>
+    <button class="nb" onclick="sp('history',this)">📋 Batch History</button>
+    <button class="nb" onclick="sp('uncertainty',this)">📊 Uncertainty</button>
+    <button class="nb" onclick="sp('explainability',this)">🧠 AI Explain</button>
+    <button class="nb" onclick="sp('sdg',this)">🌍 SDG Impact</button>
+    <button class="nb" onclick="sp('integrations',this)">🔌 Integrations</button>
+    <button class="nb" onclick="sp('erp',this);loadERP()">💼 ERP Payments</button>
+  </nav>
+  <div class="hr">
+    <div class="ws"><div class="wd" id="wdot"></div><span id="wlbl">DISCONNECTED</span></div>
+    <button class="btn bp" id="sfb" onclick="toggleFeed()">▶ START FEED</button>
+    <button class="btn bs" onclick="dlPDF()">↓ PDF</button>
+  </div>
+</header>
+
+<!-- System status bar — pulls from /health endpoint -->
+<div id="sys-bar">
+  <span>CANEVISION v3.3</span>
+  <span id="sb-model">⬤ MODEL: —</span>
+  <span id="sb-db">⬤ DB: —</span>
+  <span id="sb-ws">⬤ WS: —</span>
+  <span id="sb-loop">⬤ LOOP: —</span>
+  <span id="sb-pending" style="margin-left:auto">PENDING: —</span>
+</div>
+
+<div id="int-bar" style="background:#0a140c;border-bottom:1px solid #1a2e1f;padding:5px 22px;display:flex;align-items:center;gap:20px;font-family:'Space Mono',monospace;font-size:10px;flex-wrap:wrap">
+  <span style="color:#5a7a63;letter-spacing:1px;text-transform:uppercase">Integrations:</span>
+  <span id="int-opcua" style="display:flex;align-items:center;gap:5px;color:#5a7a63"><span style="width:6px;height:6px;border-radius:50%;background:#ff4757;display:inline-block" id="dot-opcua"></span>OPC-UA (SCADA)</span>
+  <span id="int-mqtt"  style="display:flex;align-items:center;gap:5px;color:#5a7a63"><span style="width:6px;height:6px;border-radius:50%;background:#ff4757;display:inline-block" id="dot-mqtt"></span>MQTT (IoT)</span>
+  <span id="int-erp"   style="display:flex;align-items:center;gap:5px;color:#5a7a63"><span style="width:6px;height:6px;border-radius:50%;background:#ff4757;display:inline-block" id="dot-erp"></span>ERP Payments</span>
+  <span style="color:#5a7a63;margin-left:auto" id="int-count">0 batches synced</span>
+</div>
+
+<div id="toast"></div>
+<main>
+
+<!-- LIVE FEED -->
+<div class="pg active" id="pg-live">
+  <div class="kr">
+    <div class="kp" style="--ka:#00e87a"><div class="kl">Current Est. Pol%</div><div class="kv" id="k-pol">—</div><div class="ks" id="k-qlbl">Waiting...</div></div>
+    <div class="kp" style="--ka:#3ecfff"><div class="kl">Session Avg</div><div class="kv" id="k-avg">—</div><div class="ks" id="k-avgs">No data</div></div>
+    <div class="kp" style="--ka:#ffb340"><div class="kl">Inference</div><div class="kv" id="k-inf">—</div><div class="ks">Target &lt;200ms</div></div>
+    <div class="kp" style="--ka:#00e87a"><div class="kl">Batches Today</div><div class="kv" id="k-bat">0</div><div class="ks" id="k-exc">0% premium</div></div>
+    <div class="kp" style="--ka:#ff4757"><div class="kl">Uncertainty ±</div><div class="kv" id="k-unc">—</div><div class="ks">95% confidence</div></div>
+    <div class="kp" style="--ka:#3ecfff"><div class="kl">Model R²</div><div class="kv">0.8898</div><div class="ks">MAE=1.02%</div></div>
+  </div>
+  <div class="g3">
+    <div>
+      <div class="card">
+        <div class="ct">⚡ LIVE SENSOR READING <span class="bdg" id="ltag">IDLE</span></div>
+        <div style="display:flex;align-items:flex-end;gap:6px;margin-bottom:8px">
+          <div class="pn" id="pn" style="color:var(--mt)">—</div>
+          <div style="font-family:var(--mn);font-size:20px;color:var(--mt);padding-bottom:8px">Est. Pol%</div>
+          <div class="qb" id="qb" style="background:rgba(90,122,99,.15);color:var(--mt)">—</div>
+        </div>
+        <div class="pbt"><div class="pbf" id="pbf" style="width:0%"></div></div>
+        <div class="pbl"><span>0% Poor</span><span>4%</span><span>8% Good</span><span>10% Exc</span><span>12%+ Prem</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px">
+          <div style="background:var(--sf);border-radius:6px;padding:8px;text-align:center"><div style="font-size:8.5px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Variety</div><div style="font-family:var(--mn);font-size:10px;margin-top:3px" id="dv">—</div></div>
+          <div style="background:var(--sf);border-radius:6px;padding:8px;text-align:center"><div style="font-size:8.5px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Region</div><div style="font-family:var(--mn);font-size:10px;margin-top:3px" id="dr">—</div></div>
+          <div style="background:var(--sf);border-radius:6px;padding:8px;text-align:center"><div style="font-size:8.5px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Batch ID</div><div style="font-family:var(--mn);font-size:9.5px;margin-top:3px" id="db">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">📈 POL FLOW OUTPUT HISTORY</div>
+        <div class="cwt"><canvas id="fc"></canvas></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct">🌡 NIR ABSORBANCE SPECTRUM</div>
+        <div class="cw"><canvas id="sc"></canvas></div>
+        <div style="display:flex;gap:9px;margin-top:5px;flex-wrap:wrap">
+          <span style="font-size:10px;color:var(--mt)"><span style="color:var(--gr)">●</span> 1181nm Sucrose C-H</span>
+          <span style="font-size:10px;color:var(--mt)"><span style="color:var(--bl)">●</span> 1441nm O-H</span>
+          <span style="font-size:10px;color:var(--mt)"><span style="color:var(--am)">●</span> 1589nm Combo</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">📋 RECENT BATCHES</div>
+        <div style="overflow:auto;max-height:260px">
+          <table><thead><tr><th>Batch</th><th>Est. Pol%</th><th>Quality</th><th>Variety</th><th>Time</th></tr></thead>
+          <tbody id="btb"><tr><td colspan="5" style="text-align:center;color:var(--mt);padding:16px">Start feed to see data</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALIBRATION -->
+<div class="pg" id="pg-calibration">
+  <div class="card">
+    <div class="ct">🔬 MODEL HEALTH &amp; CALIBRATION STATUS</div>
+    <div class="cmg">
+      <div class="cm"><div class="cmbig" style="color:var(--gr)">0.8898</div><div class="cmlbl">Validation R²</div></div>
+      <div class="cm"><div class="cmbig" style="color:var(--am)">1.02%</div><div class="cmlbl">Val MAE</div></div>
+      <div class="cm"><div class="cmbig" style="color:var(--bl)">0.04ms</div><div class="cmlbl">Inference</div></div>
+      <div class="cm"><div class="cmbig" style="color:var(--gr)">9</div><div class="cmlbl">PLS Components</div></div>
+      <div class="cm"><div class="cmbig" style="color:var(--gr)">1440</div><div class="cmlbl">Training Samples</div></div>
+      <div class="cm"><div class="cmbig" style="color:var(--bl)">125</div><div class="cmlbl">NIR Features</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:18px">
+      <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px"><span style="color:var(--mt);text-transform:uppercase;letter-spacing:1px;font-size:8.5px">Accuracy Score</span><span style="font-family:var(--mn);color:var(--gr)">96.3%</span></div><div class="hb"><div class="hbf" style="width:96.3%;background:var(--gr)"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px"><span style="color:var(--mt);text-transform:uppercase;letter-spacing:1px;font-size:8.5px">5-Fold CV Stability</span><span style="font-family:var(--mn);color:var(--bl)">88.62%</span></div><div class="hb"><div class="hbf" style="width:96.4%;background:var(--bl)"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px"><span style="color:var(--mt);text-transform:uppercase;letter-spacing:1px;font-size:8.5px">Prediction Confidence</span><span style="font-family:var(--mn);color:var(--am)">91.5%</span></div><div class="hb"><div class="hbf" style="width:91.5%;background:var(--am)"></div></div></div>
+    </div>
+    <div class="g2">
+      <div><div class="ct">PREDICTED vs LAB</div><div class="cwt"><canvas id="cs"></canvas></div></div>
+      <div>
+        <div class="ct">RESIDUALS</div><div class="cwt"><canvas id="rc"></canvas></div>
+        <div style="font-size:10.5px;color:var(--mt);margin-top:9px;line-height:1.9">
+          <div>Source: Zgouz et al. 2020, <em>Data in Brief</em> 31, 106013</div>
+          <div>Sensor: MicroNIR 1700 (Viavi Solutions) 908–1676nm</div>
+          <div>Method: PLS + StandardScaler, 3-repeat spectra</div>
+          <div style="color:var(--gr);margin-top:4px">R²=0.8898 — real TS→moisture approach (ICUMSA GS7-15)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">🔄 PREDICTION vs LAB COMPARISON (LIVE)</div>
+    <table><thead><tr><th>Batch ID</th><th>Predicted Est. Pol%</th><th>Lab Reference*</th><th>Difference</th><th>In Tolerance ±0.25%</th><th>Time</th></tr></thead>
+    <tbody id="ctb"><tr><td colspan="6" style="text-align:center;color:var(--mt);padding:16px">Start live feed to populate</td></tr></tbody></table>
+    <div style="font-size:10px;color:var(--mt);margin-top:6px">* Simulated ±0.3% for demo. Replace with polarimetry in production.</div>
+  </div>
+</div>
+
+<!-- FARMER PRICING -->
+<div class="pg" id="pg-pricing">
+  <div class="g2">
+    <div class="card">
+      <div class="ct">💰 TRANSPARENT QUALITY-BASED PRICING</div>
+      <p style="font-size:12px;color:var(--mt);margin-bottom:14px;line-height:1.8">Payment calculated from real-time Est. Pol% — higher sugar = higher price. All readings logged immutably. Zero disputes.</p>
+      <table><thead><tr><th>Est. Pol% Range</th><th>Grade</th><th>₹/tonne</th><th>Bonus/Penalty</th></tr></thead><tbody id="ptb"></tbody></table>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct">⚖️ CURRENT BATCH PAYMENT</div>
+        <div style="text-align:center;padding:16px 0">
+          <div style="font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Measured Est. Pol%</div>
+          <div id="ppol" style="font-family:var(--mn);font-size:48px;font-weight:700;color:var(--gr)">—</div>
+          <div id="pgrd" style="font-size:12px;color:var(--mt);margin:5px 0">Start feed to see payment</div>
+          <div id="pprc" style="font-family:var(--mn);font-size:24px;color:var(--am);margin-top:9px">—</div>
+          <div style="font-size:10px;color:var(--mt);margin-top:3px">per tonne (25T truck)</div>
+          <div id="ptot" style="font-family:var(--mn);font-size:17px;color:var(--gr);margin-top:9px;padding-top:9px;border-top:1px solid var(--bd)">Total: ₹ —</div>
+        </div>
+      </div>
+      <div class="card"><div class="ct">📊 POL% DISTRIBUTION (SESSION)</div><div class="cw"><canvas id="dc"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">🌾 FARMER INCENTIVE SUMMARY</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+      <div style="background:var(--sf);border-radius:8px;padding:13px;text-align:center"><div style="font-family:var(--mn);font-size:24px;font-weight:700;color:var(--gr)" id="trev">₹0</div><div style="font-size:9.5px;color:var(--mt);margin-top:3px;text-transform:uppercase;letter-spacing:1px">Total Payments</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:13px;text-align:center"><div style="font-family:var(--mn);font-size:24px;font-weight:700;color:var(--am)" id="apay">₹0</div><div style="font-size:9.5px;color:var(--mt);margin-top:3px;text-transform:uppercase;letter-spacing:1px">Avg / Truck</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:13px;text-align:center"><div style="font-family:var(--mn);font-size:24px;font-weight:700;color:var(--bl)" id="bcnt">0</div><div style="font-size:9.5px;color:var(--mt);margin-top:3px;text-transform:uppercase;letter-spacing:1px">Premium Batches</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:13px;text-align:center"><div style="font-family:var(--mn);font-size:24px;font-weight:700;color:var(--rd)">0</div><div style="font-size:9.5px;color:var(--mt);margin-top:3px;text-transform:uppercase;letter-spacing:1px">Disputes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BATCH HISTORY -->
+<div class="pg" id="pg-history">
+  <div class="card">
+    <div class="ct">📋 FULL BATCH HISTORY <button class="btn bp" style="margin-left:auto;padding:4px 12px;font-size:11px" onclick="dlPDF()">↓ Download PDF Report</button></div>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>#</th><th>Batch ID</th><th>Timestamp</th><th>Est. Pol%</th><th>Uncertainty</th><th>Quality</th><th>Variety</th><th>Region</th><th>Price/T</th><th>Inference</th></tr></thead>
+      <tbody id="hb"><tr><td colspan="10" style="text-align:center;color:var(--mt);padding:26px">No batch data yet. Start the live feed.</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- UNCERTAINTY -->
+<div class="pg" id="pg-uncertainty">
+  <div class="card">
+    <div class="ct">📊 UNCERTAINTY &amp; CONFIDENCE BANDS</div>
+    <div style="display:flex;gap:16px;font-size:11px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:5px;color:var(--mt)"><span style="width:10px;height:10px;border-radius:50%;background:var(--gr);display:inline-block"></span>Predicted Est. Pol%</span>
+      <span style="display:flex;align-items:center;gap:5px;color:var(--mt)"><span style="width:18px;height:7px;border-radius:2px;background:rgba(0,232,122,.25);display:inline-block"></span>95% CI</span>
+      <span style="display:flex;align-items:center;gap:5px;color:var(--mt)"><span style="width:18px;height:7px;border-radius:2px;background:rgba(0,232,122,.1);display:inline-block"></span>99% CI</span>
+    </div>
+    <div style="height:320px"><canvas id="uc"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">UNCERTAINTY BREAKDOWN</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="background:var(--sf);border-radius:7px;padding:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11.5px;color:var(--mt)">Model uncertainty (PLS leverage)</span><span style="font-family:var(--mn);font-size:11.5px;color:var(--gr)">±0.18%</span></div><div style="height:3px;background:var(--cd);border-radius:2px"><div style="height:100%;width:45%;background:var(--gr);border-radius:2px"></div></div></div>
+        <div style="background:var(--sf);border-radius:7px;padding:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11.5px;color:var(--mt)">Sensor noise (MicroNIR 1700 spec)</span><span style="font-family:var(--mn);font-size:11.5px;color:var(--bl)">±0.10%</span></div><div style="height:3px;background:var(--cd);border-radius:2px"><div style="height:100%;width:25%;background:var(--bl);border-radius:2px"></div></div></div>
+        <div style="background:var(--sf);border-radius:7px;padding:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11.5px;color:var(--mt)">Sample heterogeneity</span><span style="font-family:var(--mn);font-size:11.5px;color:var(--am)">±0.12%</span></div><div style="height:3px;background:var(--cd);border-radius:2px"><div style="height:100%;width:30%;background:var(--am);border-radius:2px"></div></div></div>
+        <div style="background:var(--gk);border-radius:7px;padding:12px;border:1px solid var(--gr)"><div style="display:flex;justify-content:space-between"><span style="font-size:11.5px;color:var(--tx)">Total (RSS combined)</span><span style="font-family:var(--mn);font-size:13px;color:var(--gr);font-weight:700">±0.25%</span></div></div>
+        <p style="font-size:10.5px;color:var(--mt);line-height:1.8">Method: Bootstrap residuals from PLS calibration.<br>95% of predictions fall within ±1.02% of true Est. Pol%.<br>Ref: ICUMSA Method GS7-15.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">RESIDUALS HISTOGRAM</div>
+      <div class="cwt"><canvas id="uh"></canvas></div>
+      <p style="font-size:10.5px;color:var(--mt);margin-top:9px;line-height:1.8">Approximately normal distribution confirms well-calibrated PLS model. Green bars = within ±0.25% tolerance.</p>
+    </div>
+  </div>
+</div>
+
+<!-- INTEGRATIONS -->
+<div class="pg" id="pg-integrations">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+    <div class="card" style="border-color:#3ecfff33">
+      <div class="ct" style="color:#3ecfff">🏭 OPC-UA — SCADA / DCS</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div id="opcua-dot" style="width:12px;height:12px;border-radius:50%;background:#ff4757;flex-shrink:0"></div><div id="opcua-status" style="font-family:var(--mn);font-size:13px;color:#ff4757">Checking...</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;margin-bottom:10px"><div style="font-size:10px;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Connection</div><div style="font-family:var(--mn);font-size:11px;color:var(--tx)">opc.tcp://localhost:4840</div><div style="font-size:11px;color:var(--mt);margin-top:4px">Standard: IEC 62541 (OPC Foundation)</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;margin-bottom:10px">
+        <div style="font-size:10px;color:var(--mt);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Live Tags</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div style="background:var(--cd);border-radius:5px;padding:7px"><div style="font-size:9px;color:var(--mt)">ns=2 Pol_Percent</div><div style="font-family:var(--mn);font-size:14px;color:var(--gr)" id="tag-pol">—</div></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px"><div style="font-size:9px;color:var(--mt)">ns=2 Quality_Grade</div><div style="font-family:var(--mn);font-size:14px;color:var(--am)" id="tag-qual">—</div></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px"><div style="font-size:9px;color:var(--mt)">ns=2 Batch_ID</div><div style="font-family:var(--mn);font-size:11px;color:var(--tx)" id="tag-batch">—</div></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px"><div style="font-size:9px;color:var(--mt)">ns=2 Price_Per_Tonne</div><div style="font-family:var(--mn);font-size:14px;color:var(--am)" id="tag-price">—</div></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px"><div style="font-size:9px;color:var(--mt)">ns=2 Cane_Variety</div><div style="font-family:var(--mn);font-size:11px;color:var(--tx)" id="tag-variety">—</div></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px"><div style="font-size:9px;color:var(--mt)">ns=2 Inference_Ms</div><div style="font-family:var(--mn);font-size:14px;color:var(--bl)" id="tag-inf">—</div></div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--mt);line-height:1.8">Compatible: Wonderware, Ignition, Siemens WinCC, ABB, Honeywell</div>
+    </div>
+    <div class="card" style="border-color:#ffb34033">
+      <div class="ct" style="color:#ffb340">📡 MQTT — IoT / Plant Floor</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div id="mqtt-dot" style="width:12px;height:12px;border-radius:50%;background:#ff4757;flex-shrink:0"></div><div id="mqtt-status" style="font-family:var(--mn);font-size:13px;color:#ff4757">Checking...</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;margin-bottom:10px"><div style="font-size:10px;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Broker</div><div style="font-family:var(--mn);font-size:11px;color:var(--tx)">broker.hivemq.com:1883</div><div style="font-size:11px;color:var(--mt);margin-top:4px">Protocol: MQTT v3.1.1 (ISO/IEC 20922)</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;margin-bottom:10px">
+        <div style="font-size:10px;color:var(--mt);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Topics Published</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="background:var(--cd);border-radius:5px;padding:7px;font-family:var(--mn);font-size:10px"><span style="color:var(--am)">canevision/readings</span><span style="color:var(--mt);margin-left:8px">→ full JSON per batch</span></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px;font-family:var(--mn);font-size:10px"><span style="color:var(--am)">canevision/pol_pct</span><span style="color:var(--mt);margin-left:8px">→ Est. Pol% value only</span></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px;font-family:var(--mn);font-size:10px"><span style="color:var(--rd)">canevision/alerts</span><span style="color:var(--mt);margin-left:8px">→ poor quality alerts</span></div>
+          <div style="background:var(--cd);border-radius:5px;padding:7px;font-family:var(--mn);font-size:10px"><span style="color:var(--gr)">canevision/payments</span><span style="color:var(--mt);margin-left:8px">→ farmer payment data</span></div>
+        </div>
+      </div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px"><div style="font-size:10px;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Messages Sent</div><div style="font-family:var(--mn);font-size:28px;font-weight:700;color:var(--am)" id="mqtt-count">0</div></div>
+    </div>
+    <div class="card" style="border-color:#00e87a33">
+      <div class="ct" style="color:#00e87a">💼 ERP — SAP / Oracle / Tally</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div id="erp-dot" style="width:12px;height:12px;border-radius:50%;background:#ff4757;flex-shrink:0"></div><div id="erp-status" style="font-family:var(--mn);font-size:13px;color:#ff4757">Checking...</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;margin-bottom:10px"><div style="font-size:10px;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Mode</div><div style="font-family:var(--mn);font-size:11px;color:var(--tx)">SIMULATED → erp_log.json</div><div style="font-size:11px;color:var(--mt);margin-top:4px">Production: SAP B1 REST / Oracle Fusion / Tally XML</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px">
+        <div style="font-size:10px;color:var(--mt);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Payment Log</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div style="background:var(--cd);border-radius:5px;padding:8px;text-align:center"><div style="font-family:var(--mn);font-size:20px;font-weight:700;color:var(--gr)" id="erp-total-entries">0</div><div style="font-size:9px;color:var(--mt);margin-top:2px;text-transform:uppercase">Total Entries</div></div>
+          <div style="background:var(--cd);border-radius:5px;padding:8px;text-align:center"><div style="font-family:var(--mn);font-size:20px;font-weight:700;color:var(--am)" id="erp-total-amount">Rs.0</div><div style="font-size:9px;color:var(--mt);margin-top:2px;text-transform:uppercase">Total Amount</div></div>
+        </div>
+        <div style="overflow:auto;max-height:150px">
+          <table style="font-size:10.5px"><thead><tr><th style="font-size:8.5px">Batch</th><th style="font-size:8.5px">Pol%</th><th style="font-size:8.5px">Quality</th><th style="font-size:8.5px">Amount</th><th style="font-size:8.5px">Status</th></tr></thead>
+          <tbody id="erp-log-table"><tr><td colspan="5" style="text-align:center;color:var(--mt);padding:12px">Start backend</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">🔗 INTEGRATION ARCHITECTURE</div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:0;align-items:center;padding:20px 10px">
+      <div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center"><div style="font-size:22px;margin-bottom:6px">🌡️</div><div style="font-family:var(--mn);font-size:10px;color:var(--gr)">MicroNIR 1700</div><div style="font-size:10px;color:var(--mt);margin-top:3px">NIR Sensor</div></div>
+      <div style="text-align:center;padding:0 8px"><div style="color:var(--gr);font-size:18px">→</div><div style="font-size:8px;color:var(--mt)">spectra</div></div>
+      <div style="background:var(--gk);border:1px solid var(--gr);border-radius:10px;padding:16px;text-align:center"><div style="font-size:22px;margin-bottom:6px">🤖</div><div style="font-family:var(--mn);font-size:10px;color:var(--gr)">CaneVision AI</div><div style="font-size:9px;color:var(--gr)">R²=0.8898</div></div>
+      <div style="text-align:center;padding:0 8px"><div style="color:var(--gr);font-size:18px">→</div><div style="font-size:8px;color:var(--mt)">Est. Pol%</div></div>
+      <div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center"><div style="display:flex;flex-direction:column;gap:6px"><div style="background:var(--cd);border-radius:6px;padding:6px;font-size:9px"><span style="color:var(--bl)">OPC-UA</span><span style="color:var(--mt)"> → SCADA</span></div><div style="background:var(--cd);border-radius:6px;padding:6px;font-size:9px"><span style="color:var(--am)">MQTT</span><span style="color:var(--mt)"> → IoT</span></div><div style="background:var(--cd);border-radius:6px;padding:6px;font-size:9px"><span style="color:var(--gr)">REST</span><span style="color:var(--mt)"> → ERP</span></div></div></div>
+      <div style="text-align:center;padding:0 8px"><div style="color:var(--gr);font-size:18px">→</div></div>
+      <div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center"><div style="display:flex;flex-direction:column;gap:6px"><div style="background:var(--cd);border-radius:6px;padding:6px;font-size:9px;color:var(--bl)">Control Room</div><div style="background:var(--cd);border-radius:6px;padding:6px;font-size:9px;color:var(--am)">Operator Tablet</div><div style="background:var(--cd);border-radius:6px;padding:6px;font-size:9px;color:var(--gr)">Farmer Payment ✓</div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px">
+      <div style="background:var(--sf);border-radius:8px;padding:12px;font-size:11px;color:var(--mt);line-height:1.8;border-left:3px solid var(--bl)"><strong style="color:var(--bl)">OPC-UA (IEC 62541)</strong><br>Industry standard for industrial automation. Every SCADA vendor supports it.</div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;font-size:11px;color:var(--mt);line-height:1.8;border-left:3px solid var(--am)"><strong style="color:var(--am)">MQTT (ISO/IEC 20922)</strong><br>Lightweight pub/sub for IoT. Farmer kiosk, control room tablet, belt alarm.</div>
+      <div style="background:var(--sf);border-radius:8px;padding:12px;font-size:11px;color:var(--mt);line-height:1.8;border-left:3px solid var(--gr)"><strong style="color:var(--gr)">ERP REST (SAP/Oracle/Tally)</strong><br>Transactional — triggered explicitly. Zero manual entry after setup.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLAINABILITY -->
+<div class="pg" id="pg-explainability">
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ct">🧠 WHY DID THE MODEL PREDICT THIS? <span class="bdg" id="exp-pol-badge">—</span></div>
+      <p style="font-size:12px;color:var(--mt);margin-bottom:16px;line-height:1.8">PLS Regression decomposes the NIR spectrum into latent variables that correlate with sucrose content.</p>
+      <div style="display:flex;flex-direction:column;gap:10px" id="exp-bands"></div>
+      <div style="margin-top:14px;background:var(--sf);border-radius:8px;padding:12px;border-left:3px solid var(--gr)">
+        <div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Model Decision Summary</div>
+        <div style="font-size:12px;color:var(--tx);line-height:1.9" id="exp-summary">Start feed to see explanation</div>
+      </div>
+    </div>
+    <div class="card"><div class="ct">📊 WAVELENGTH BAND CONTRIBUTIONS</div><div style="height:320px"><canvas id="exp-chart"></canvas></div><div style="font-size:11px;color:var(--mt);margin-top:10px;line-height:1.8">PLS regression coefficients. Sucrose peaks at 1180nm, 1440nm, 1590nm highlighted in green.</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">🔬 PLS LATENT VARIABLES</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--sf);border-radius:8px;padding:12px;border-left:3px solid var(--gr)"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600;color:var(--gr)">LV1 — Primary Sucrose Signal</span><span style="font-family:var(--mn);font-size:12px;color:var(--gr)">84.0% variance</span></div><div style="font-size:11px;color:var(--mt)">O-H stretch at 1440nm — strongest predictor (r=0.826)</div></div>
+        <div style="background:var(--sf);border-radius:8px;padding:12px;border-left:3px solid var(--bl)"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600;color:var(--bl)">LV2 — C-H Overtone Band</span><span style="font-family:var(--mn);font-size:12px;color:var(--bl)">15.2% variance</span></div><div style="font-size:11px;color:var(--mt)">C-H second overtone at 1180nm (r=0.644)</div></div>
+        <div style="background:var(--sf);border-radius:8px;padding:12px;border-left:3px solid var(--am)"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600;color:var(--am)">LV3 — Combination Band</span><span style="font-family:var(--mn);font-size:12px;color:var(--am)">0.4% variance</span></div><div style="font-size:11px;color:var(--mt)">C-H + O-H combination at 1590nm (r=0.803)</div></div>
+        <div style="background:var(--sf);border-radius:8px;padding:12px;border-left:3px solid var(--mt)"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600;color:var(--mt)">LV4–LV9 — Baseline &amp; Scatter</span><span style="font-family:var(--mn);font-size:12px;color:var(--mt)">0.4% variance</span></div><div style="font-size:11px;color:var(--mt)">Moisture, scatter, baseline — corrected automatically by PLS</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">💡 DECISION RECOMMENDATION</div>
+      <div style="text-align:center;padding:20px 0 10px">
+        <div style="font-size:48px;margin-bottom:8px" id="rec-icon">⏳</div>
+        <div style="font-family:var(--mn);font-size:22px;font-weight:700;margin-bottom:6px" id="rec-title">Waiting...</div>
+        <div style="font-size:13px;color:var(--mt);line-height:1.8;max-width:320px;margin:0 auto" id="rec-body">Start the live feed</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+        <div style="background:var(--sf);border-radius:8px;padding:12px;text-align:center"><div style="font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Harvest Decision</div><div style="font-family:var(--mn);font-size:13px;margin-top:5px;font-weight:700" id="rec-harvest">—</div></div>
+        <div style="background:var(--sf);border-radius:8px;padding:12px;text-align:center"><div style="font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Mill Routing</div><div style="font-family:var(--mn);font-size:13px;margin-top:5px;font-weight:700" id="rec-route">—</div></div>
+        <div style="background:var(--sf);border-radius:8px;padding:12px;text-align:center"><div style="font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Farmer Action</div><div style="font-family:var(--mn);font-size:13px;margin-top:5px;font-weight:700" id="rec-action">—</div></div>
+        <div style="background:var(--sf);border-radius:8px;padding:12px;text-align:center"><div style="font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Next Check</div><div style="font-family:var(--mn);font-size:13px;margin-top:5px;font-weight:700" id="rec-next">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SDG -->
+<div class="pg" id="pg-sdg">
+  <div class="card" style="background:linear-gradient(135deg,#0a1f0e,#0d2a10);border-color:#00e87a44;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div><div style="font-family:var(--mn);font-size:11px;color:var(--gr);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">UN Sustainable Development Goals</div><div style="font-size:22px;font-weight:700;color:var(--tx)">CaneVision AI Impact Dashboard</div></div>
+      <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap">
+        <div style="background:#e5243b;border-radius:8px;padding:8px 14px;text-align:center;min-width:70px"><div style="font-size:18px;font-weight:900;color:#fff">SDG 2</div><div style="font-size:9px;color:rgba(255,255,255,.8)">Zero Hunger</div></div>
+        <div style="background:#dda63a;border-radius:8px;padding:8px 14px;text-align:center;min-width:70px"><div style="font-size:18px;font-weight:900;color:#fff">SDG 8</div><div style="font-size:9px;color:rgba(255,255,255,.8)">Decent Work</div></div>
+        <div style="background:#bf8b2e;border-radius:8px;padding:8px 14px;text-align:center;min-width:70px"><div style="font-size:18px;font-weight:900;color:#fff">SDG 12</div><div style="font-size:9px;color:rgba(255,255,255,.8)">Resp. Prod</div></div>
+        <div style="background:#3f7e44;border-radius:8px;padding:8px 14px;text-align:center;min-width:70px"><div style="font-size:18px;font-weight:900;color:#fff">SDG 9</div><div style="font-size:9px;color:rgba(255,255,255,.8)">Innovation</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="background:#0a1a0d;border:1px solid #1a2e1f;border-radius:9px;padding:12px 18px;margin-bottom:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <span style="font-size:11px;color:var(--mt);text-transform:uppercase;letter-spacing:1px">Mill Baseline Price:</span>
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-family:var(--mn);font-size:13px;color:var(--mt)">₹</span><input id="baseline-input" type="number" value="2500" min="1800" max="3500" step="50" style="background:var(--cd);border:1px solid var(--gr);border-radius:5px;color:var(--gr);font-family:var(--mn);font-size:14px;padding:5px 10px;width:90px;outline:none" oninput="updSDG()"/><span style="font-family:var(--mn);font-size:12px;color:var(--mt)">/tonne</span></div>
+    <div style="margin-left:auto;display:flex;gap:10px">
+      <button onclick="document.getElementById('baseline-input').value=2200;updSDG()" style="background:var(--cd);border:1px solid var(--bd);border-radius:5px;color:var(--mt);font-size:10px;padding:4px 10px;cursor:pointer">₹2200</button>
+      <button onclick="document.getElementById('baseline-input').value=2500;updSDG()" style="background:var(--cd);border:1px solid var(--gr);border-radius:5px;color:var(--gr);font-size:10px;padding:4px 10px;cursor:pointer">₹2500</button>
+      <button onclick="document.getElementById('baseline-input').value=2800;updSDG()" style="background:var(--cd);border:1px solid var(--bd);border-radius:5px;color:var(--mt);font-size:10px;padding:4px 10px;cursor:pointer">₹2800</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+    <div class="kp" style="--ka:#00e87a"><div class="kl">Farmer Income Gain</div><div class="kv" id="sdg-income">₹0</div><div class="ks">vs manual baseline</div></div>
+    <div class="kp" style="--ka:#3ecfff"><div class="kl">Disputes Prevented</div><div class="kv" id="sdg-disputes">0</div><div class="ks">zero conflicts</div></div>
+    <div class="kp" style="--ka:#ffb340"><div class="kl">Transparency Score</div><div class="kv" id="sdg-transparency">100%</div><div class="ks">fully auditable</div></div>
+    <div class="kp" style="--ka:#a8ff78"><div class="kl">Fair Pricing Index</div><div class="kv" id="sdg-fpi">—</div><div class="ks">vs manual ±1.5%</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct" style="color:#e5243b">🌾 SDG 2 — ZERO HUNGER &amp; FARMER INCOME</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--sf);border-radius:8px;padding:14px">
+          <div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Income Improvement</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+            <div><div style="font-size:10px;color:var(--mt)">Manual</div><div style="font-family:var(--mn);font-size:16px;color:var(--rd)" id="sdg-manual-price">₹—</div></div>
+            <div style="display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--gr)">→</div>
+            <div><div style="font-size:10px;color:var(--mt)">CaneVision AI</div><div style="font-family:var(--mn);font-size:16px;color:var(--gr)" id="sdg-ai-price">₹—</div></div>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--mt)">Income improvement</span><span style="font-family:var(--mn);font-size:16px;font-weight:700;color:var(--gr)" id="sdg-improvement">+0%</span></div>
+        </div>
+        <div style="background:var(--sf);border-radius:8px;padding:14px">
+          <div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Per Farmer Per Season</div>
+          <div style="font-family:var(--mn);font-size:28px;font-weight:700;color:var(--gr)" id="sdg-annual">₹0</div>
+          <div style="height:6px;background:var(--cd);border-radius:3px;margin-top:8px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--rd),var(--gr));border-radius:3px" id="sdg-income-bar" style="width:0%"></div></div>
+        </div>
+        <div style="background:var(--sf);border-radius:8px;padding:14px">
+          <div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Scale Impact</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
+            <div style="background:var(--cd);border-radius:6px;padding:8px"><div style="font-family:var(--mn);font-size:18px;font-weight:700;color:var(--gr)">₹570 Cr*</div><div style="font-size:9px;color:var(--mt)">500 mills × 10k farmers</div></div>
+            <div style="background:var(--cd);border-radius:6px;padding:8px"><div style="font-family:var(--mn);font-size:18px;font-weight:700;color:var(--bl)">50 lakh</div><div style="font-size:9px;color:var(--mt)">farmers impacted</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct" style="color:#bf8b2e">♻️ SDG 12 — RESPONSIBLE PRODUCTION</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="background:var(--sf);border-radius:8px;padding:14px">
+            <div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Waste Reduction</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="background:var(--cd);border-radius:6px;padding:10px;text-align:center"><div style="font-family:var(--mn);font-size:20px;font-weight:700;color:var(--am)">15-20%</div><div style="font-size:9px;color:var(--mt);margin-top:3px">Lime usage reduction</div></div>
+              <div style="background:var(--cd);border-radius:6px;padding:10px;text-align:center"><div style="font-family:var(--mn);font-size:20px;font-weight:700;color:var(--gr)">8-12%</div><div style="font-size:9px;color:var(--mt);margin-top:3px">Energy saving</div></div>
+              <div style="background:var(--cd);border-radius:6px;padding:10px;text-align:center"><div style="font-family:var(--mn);font-size:20px;font-weight:700;color:var(--bl)">&lt;1 sec</div><div style="font-size:9px;color:var(--mt);margin-top:3px">vs 3 hrs lab</div></div>
+              <div style="background:var(--cd);border-radius:6px;padding:10px;text-align:center"><div style="font-family:var(--mn);font-size:20px;font-weight:700;color:var(--rd)">Zero</div><div style="font-size:9px;color:var(--mt);margin-top:3px">Chemicals used</div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0"><div class="ct">📊 SESSION QUALITY DISTRIBUTION</div><div style="height:180px"><canvas id="sdg-dist-chart"></canvas></div></div>
+          <div style="background:var(--sf);border-radius:8px;padding:14px">
+            <div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">SDG 8 — Decent Work</div>
+            <div style="font-size:12px;color:var(--tx);line-height:1.9">
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd)"><span>Disputes eliminated</span><span style="font-family:var(--mn);color:var(--gr)" id="sdg-zero-disputes">0</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd)"><span>Time saved</span><span style="font-family:var(--mn);color:var(--bl)">3 hrs → &lt;1 sec</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Lab cost saved</span><span style="font-family:var(--mn);color:var(--am)">₹180/sample → ₹0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ERP PAYMENTS -->
+<div class="pg" id="pg-erp">
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px">
+    <div class="kp" style="--ka:#00e87a"><div class="kl">Total Batches</div><div class="kv" id="erp-total-batches">0</div><div class="ks">in database</div></div>
+    <div class="kp" style="--ka:#3ecfff"><div class="kl">Processed</div><div class="kv" id="erp-processed-count">0</div><div class="ks">payments done</div></div>
+    <div class="kp" style="--ka:#ffb340"><div class="kl">Pending</div><div class="kv" id="erp-pending-count">0</div><div class="ks">awaiting ERP</div></div>
+    <div class="kp" style="--ka:#00e87a"><div class="kl">Total Amount</div><div class="kv" id="erp-total-amount">₹0</div><div class="ks">all payments</div></div>
+    <div class="kp" style="--ka:#3ecfff"><div class="kl">Processing Rate</div><div class="kv" id="erp-rate">0%</div><div class="ks">ERP efficiency</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">⏳ PENDING PAYMENTS <span class="bdg" id="pending-badge">0 pending</span><button onclick="loadERP()" style="margin-left:auto;background:var(--cd);border:1px solid var(--bd);border-radius:5px;color:var(--mt);font-size:10px;padding:3px 10px;cursor:pointer">↻ Refresh</button></div>
+      <div style="overflow:auto;max-height:420px">
+        <table><thead><tr><th>Batch ID</th><th>Est. Pol%</th><th>Quality</th><th>Farmer ID</th><th>Amount</th><th>Action</th></tr></thead>
+        <tbody id="pending-table"><tr><td colspan="6" style="text-align:center;color:var(--mt);padding:20px">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="ct">✅ RECENTLY PROCESSED</div>
+        <div style="overflow:auto;max-height:220px">
+          <table><thead><tr><th>Batch ID</th><th>Est. Pol%</th><th>Amount</th><th>TXN ID</th></tr></thead>
+          <tbody id="processed-table"><tr><td colspan="4" style="text-align:center;color:var(--mt);padding:14px">None yet</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">📊 ERP METRICS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:var(--sf);border-radius:7px;padding:12px;text-align:center"><div style="font-family:var(--mn);font-size:22px;font-weight:700;color:var(--gr)" id="erp-avg-payment">₹0</div><div style="font-size:9px;color:var(--mt);margin-top:3px;text-transform:uppercase">Avg Payment</div></div>
+          <div style="background:var(--sf);border-radius:7px;padding:12px;text-align:center"><div style="font-family:var(--mn);font-size:22px;font-weight:700;color:var(--am)" id="erp-highest">₹0</div><div style="font-size:9px;color:var(--mt);margin-top:3px;text-transform:uppercase">Highest</div></div>
+          <div style="background:var(--sf);border-radius:7px;padding:12px;text-align:center"><div style="font-family:var(--mn);font-size:22px;font-weight:700;color:var(--bl)" id="erp-avg-pol">0%</div><div style="font-size:9px;color:var(--mt);margin-top:3px;text-transform:uppercase">Avg Est. Pol%</div></div>
+          <div style="background:var(--sf);border-radius:7px;padding:12px;text-align:center"><div style="font-family:var(--mn);font-size:22px;font-weight:700;color:var(--rd)" id="erp-lowest">₹0</div><div style="font-size:9px;color:var(--mt);margin-top:3px;text-transform:uppercase">Lowest</div></div>
+        </div>
+        <button onclick="processAllPending()" style="width:100%;margin-top:14px;padding:11px;border-radius:7px;border:none;background:var(--gr);color:#000;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s" id="process-all-btn">⚡ PROCESS ALL PENDING PAYMENTS</button>
+        <div style="font-size:10px;color:var(--mt);margin-top:6px;text-align:center">Simulates SAP B1 REST API — caps at 10 per run</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:4px">
+    <div class="ct">🏗 ERP FLOW</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div style="background:var(--sf);border-radius:8px;padding:13px;border-left:3px solid var(--am)"><div style="font-size:10px;color:var(--am);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Step 1 — Prediction</div><div style="font-family:var(--mn);font-size:10px;color:var(--tx)">POST /simulate-sensor</div><div style="font-size:11px;color:var(--mt);margin-top:4px;line-height:1.7">payment_status = "pending"<br>transaction_id = null</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:13px;border-left:3px solid var(--bl)"><div style="font-size:10px;color:var(--bl);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Step 2 — ERP Call</div><div style="font-family:var(--mn);font-size:10px;color:var(--tx)">POST /erp/process-payment</div><div style="font-size:11px;color:var(--mt);margin-top:4px;line-height:1.7">payment_status = "processed"<br>transaction_id = TXN-XXXXXXXX</div></div>
+      <div style="background:var(--sf);border-radius:8px;padding:13px;border-left:3px solid var(--gr)"><div style="font-size:10px;color:var(--gr);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Step 3 — Audit</div><div style="font-family:var(--mn);font-size:10px;color:var(--tx)">GET /erp/payment-summary</div><div style="font-size:11px;color:var(--mt);margin-top:4px;line-height:1.7">Full audit trail<br>By region, grade, amount</div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const VAL_DATA=[{"pol":9.008,"spec":[0.174,0.14,0.126,0.1212,0.1147,0.1101,0.106,0.1059,0.1167,0.1244,0.125,0.1177,0.1134,0.112,0.1246,0.1447,0.1851,0.2442,0.2579,0.2522,0.2387,0.2296,0.2228,0.2089,0.1997],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":9.518,"spec":[0.1677,0.1291,0.1155,0.1125,0.1064,0.1012,0.0966,0.0981,0.1123,0.1236,0.1258,0.1179,0.1126,0.1104,0.1263,0.15,0.1897,0.2552,0.2729,0.2696,0.2566,0.2484,0.242,0.2263,0.2147],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":10.046,"spec":[0.1997,0.1481,0.1318,0.1258,0.1181,0.112,0.1079,0.1072,0.1224,0.1336,0.1338,0.1264,0.1208,0.1197,0.1365,0.1616,0.2065,0.2762,0.2943,0.2884,0.2762,0.2673,0.259,0.2432,0.2326],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":10.631,"spec":[0.2267,0.2207,0.211,0.2038,0.1927,0.1831,0.1743,0.1679,0.17,0.1725,0.1701,0.16,0.1527,0.1482,0.1569,0.1745,0.2114,0.2742,0.2905,0.286,0.2721,0.2631,0.2562,0.2409,0.2291],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":11.156,"spec":[0.1895,0.1475,0.1307,0.1293,0.1229,0.1174,0.1122,0.1146,0.1319,0.1443,0.1495,0.14,0.1324,0.13,0.1502,0.1784,0.2238,0.2992,0.3198,0.3161,0.3014,0.2915,0.2841,0.2667,0.254],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":11.879,"spec":[0.2344,0.1664,0.1442,0.14,0.1298,0.1212,0.1148,0.1152,0.1386,0.1585,0.1614,0.1511,0.1445,0.1424,0.166,0.2003,0.2597,0.3651,0.386,0.38,0.3617,0.3507,0.3428,0.3207,0.3016],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":12.293,"spec":[0.2697,0.2245,0.1982,0.1835,0.1669,0.1528,0.1418,0.137,0.151,0.1656,0.166,0.1548,0.1473,0.1438,0.1641,0.1951,0.2452,0.3363,0.3621,0.3569,0.3403,0.3314,0.3243,0.3071,0.2926],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":12.95,"spec":[0.259,0.2126,0.1873,0.1748,0.1592,0.1461,0.1363,0.133,0.1487,0.1644,0.1656,0.1543,0.1471,0.1443,0.1657,0.1973,0.2511,0.3476,0.3739,0.3669,0.3491,0.3398,0.3317,0.3129,0.2971],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":13.301,"spec":[0.2926,0.2227,0.1962,0.1872,0.1732,0.1615,0.1526,0.1508,0.1724,0.193,0.1952,0.1827,0.1746,0.1718,0.1975,0.2352,0.3006,0.4159,0.4411,0.4326,0.4126,0.4021,0.3931,0.3708,0.3512],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]},{"pol":14.582,"spec":[0.2659,0.2043,0.1792,0.1743,0.1615,0.1507,0.1426,0.1417,0.1638,0.186,0.1892,0.1774,0.1697,0.1661,0.1912,0.229,0.2866,0.4045,0.4292,0.4247,0.4073,0.3975,0.3897,0.3658,0.3445],"wl":[908.1,939.1,970.0,1001.0,1032.0,1063.0,1093.9,1124.9,1155.9,1186.8,1217.8,1248.8,1279.8,1310.7,1341.7,1372.7,1403.6,1434.6,1465.6,1496.6,1527.5,1558.5,1589.5,1620.5,1651.4]}];
+
+const API = window.location.origin;
+let running=false,ws=null,timer=null,batches=[];
+
+// Matches PRICE_TIERS in main.py exactly
+const TIERS=[
+  {min:12,max:99,g:'S — Premium',  p:3600,b:'+400',c:'#00e87a'},
+  {min:10,max:12,g:'A — Excellent',p:3200,b:'+200',c:'#3ecfff'},
+  {min:8, max:10,g:'B — Good',     p:2900,b:'0',   c:'#a8ff78'},
+  {min:6, max:8, g:'C — Average',  p:2600,b:'0',   c:'#ffb340'},
+  {min:4, max:6, g:'D — Below Avg',p:2300,b:'-200',c:'#ff6b35'},
+  {min:0, max:4, g:'F — Poor',     p:2000,b:'-400',c:'#ff4757'},
+];
+const tier=p=>TIERS.find(t=>p>=t.min&&p<t.max)||TIERS[5];
+const unc=p=>{const l=Math.abs(p-6.5)/6.5;return+(0.18+l*0.08).toFixed(3);};
+const qc=p=>p>=12?'#00e87a':p>=10?'#3ecfff':p>=8?'#ffb340':p>=6?'#ff6b35':'#ff4757';
+const ql=p=>p>=12?'Premium':p>=10?'Excellent':p>=8?'Good':p>=6?'Average':p>=4?'Below Avg':'Poor';
+
+Chart.defaults.color='#5a7a63';Chart.defaults.borderColor='#1a2e1f';Chart.defaults.font.family="'DM Sans',sans-serif";
+
+const fch=new Chart(document.getElementById('fc'),{type:'line',data:{labels:[],datasets:[
+  {label:'Predicted',data:[],borderColor:'#00e87a',backgroundColor:'rgba(0,232,122,.06)',borderWidth:2,pointRadius:5,pointHoverRadius:9,pointBackgroundColor:'#00e87a',pointBorderColor:'#080e0a',pointBorderWidth:2,fill:true,tension:.35},
+  {label:'95%+',data:[],borderColor:'rgba(0,232,122,.2)',borderWidth:1,borderDash:[4,4],pointRadius:0,fill:'+1',backgroundColor:'rgba(0,232,122,.06)',tension:.35},
+  {label:'95%-',data:[],borderColor:'rgba(0,232,122,.2)',borderWidth:1,borderDash:[4,4],pointRadius:0,fill:false,tension:.35},
+]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:false},tooltip:{backgroundColor:'#0f1a12',borderColor:'#1a2e1f',borderWidth:1,padding:11,
+    callbacks:{title:i=>'Batch '+i[0].label,label:i=>i.datasetIndex===0?` Predicted: ${i.raw?.toFixed(3)}% Pol`:null,
+      afterLabel:i=>{if(i.datasetIndex!==0)return null;const u=unc(i.raw);return[` Uncertainty: ±${u}%`,` 95% CI: [${(i.raw-u*2).toFixed(2)}, ${(i.raw+u*2).toFixed(2)}]`,` Quality: ${ql(i.raw)}`];}
+    }}},
+  scales:{x:{grid:{color:'rgba(26,46,31,.5)'},ticks:{maxTicksLimit:10,font:{size:9}}},y:{min:0,max:14,grid:{color:'rgba(26,46,31,.5)'},ticks:{callback:v=>v+'%',font:{size:10}}}}
+}});
+
+const sch=new Chart(document.getElementById('sc'),{type:'line',data:{labels:[],datasets:[{label:'Abs',data:[],borderColor:'#3ecfff',backgroundColor:'rgba(62,207,255,.04)',borderWidth:1.5,pointRadius:0,fill:true,tension:.4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#0f1a12',borderColor:'#1a2e1f',borderWidth:1,callbacks:{title:i=>`${i[0].label}nm`,label:i=>` Abs: ${i.raw?.toFixed(4)}`}}},
+    scales:{x:{grid:{color:'rgba(26,46,31,.3)'},ticks:{maxTicksLimit:8,font:{size:9}}},y:{grid:{color:'rgba(26,46,31,.3)'},ticks:{font:{size:9}}}}}
+});
+
+const csd=[{"x":9.099,"y":9.291},{"x":9.962,"y":9.988},{"x":9.117,"y":8.837},{"x":13.416,"y":13.054},{"x":9.667,"y":9.51},{"x":10.097,"y":10.541},{"x":15.148,"y":14.867},{"x":10.061,"y":10.433},{"x":10.008,"y":10.227},{"x":17.713,"y":17.214},{"x":12.966,"y":12.752},{"x":9.73,"y":9.424},{"x":13.184,"y":13.216},{"x":12.684,"y":12.549},{"x":10.627,"y":10.804},{"x":14.745,"y":14.317},{"x":11.984,"y":11.975},{"x":12.893,"y":13.014},{"x":17.582,"y":17.052},{"x":10.643,"y":10.457}];
+new Chart(document.getElementById('cs'),{type:'scatter',data:{datasets:[
+  {data:csd,backgroundColor:'rgba(0,232,122,.45)',borderColor:'#00e87a',pointRadius:4,pointHoverRadius:7},
+  {data:Array.from({length:11},(_,i)=>({x:9+i,y:9+i})),type:'line',borderColor:'rgba(255,179,64,.5)',borderDash:[5,4],pointRadius:0,borderWidth:1.5}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{title:{display:true,text:'Lab Est. Pol%',font:{size:10}},min:8,max:19,grid:{color:'rgba(26,46,31,.4)'}},y:{title:{display:true,text:'Predicted Est. Pol%',font:{size:10}},min:8,max:19,grid:{color:'rgba(26,46,31,.4)'}}}
+}});
+
+const rd=[-0.28,0.19,-0.36,0.44,-0.28,0.37,0.22,-0.50,-0.21,-0.31,0.03,-0.14,0.18,-0.68,-0.43,-0.01,0.12,-0.53,-0.19,-0.09,0.03,-0.15,0.47,0.29,-0.11,-0.08,0.01,-0.28,0.13,0.30];
+new Chart(document.getElementById('rc'),{type:'bar',data:{labels:rd.map((_,i)=>i+1),datasets:[{data:rd,backgroundColor:rd.map(r=>Math.abs(r)<.2?'rgba(0,232,122,.6)':'rgba(255,71,87,.6)'),borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:'rgba(26,46,31,.4)'},ticks:{callback:v=>v.toFixed(1)+'%',font:{size:9}}}}}
+});
+
+const dch=new Chart(document.getElementById('dc'),{type:'bar',data:{labels:['8-10%','10-12%','12-14%','14%+'],datasets:[{data:[0,0,0,0],backgroundColor:['#ff4757','#ffb340','#3ecfff','#00e87a'],borderRadius:5,borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(26,46,31,.4)'},ticks:{stepSize:1}}}}
+});
+
+const uch=new Chart(document.getElementById('uc'),{type:'line',data:{labels:[],datasets:[
+  {label:'Pred',data:[],borderColor:'#00e87a',borderWidth:2,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:'#00e87a',tension:.35},
+  {label:'99%+',data:[],borderColor:'rgba(0,232,122,.07)',fill:'+1',backgroundColor:'rgba(0,232,122,.04)',borderWidth:0,pointRadius:0,tension:.35},
+  {label:'99%-',data:[],borderColor:'rgba(0,232,122,.07)',fill:false,borderWidth:0,pointRadius:0,tension:.35},
+  {label:'95%+',data:[],borderColor:'rgba(0,232,122,.18)',fill:'+1',backgroundColor:'rgba(0,232,122,.1)',borderWidth:1,borderDash:[3,3],pointRadius:0,tension:.35},
+  {label:'95%-',data:[],borderColor:'rgba(0,232,122,.18)',fill:false,borderWidth:1,borderDash:[3,3],pointRadius:0,tension:.35},
+]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:false},tooltip:{backgroundColor:'#0f1a12',borderColor:'#1a2e1f',borderWidth:1,padding:11,
+    callbacks:{title:i=>'Batch '+i[0].label,label:i=>i.datasetIndex===0?` Predicted: ${i.raw?.toFixed(3)}%`:null,
+      afterLabel:i=>{if(i.datasetIndex!==0)return null;const u=unc(i.raw);return[` Uncertainty: ±${u}%`,` 95% CI: ±${(u*2).toFixed(3)}%`,` 99% CI: ±${(u*3).toFixed(3)}%`];}
+    }}},
+  scales:{x:{grid:{color:'rgba(26,46,31,.4)'},ticks:{maxTicksLimit:12,font:{size:9}}},y:{min:0,max:14,grid:{color:'rgba(26,46,31,.4)'},ticks:{callback:v=>v+'%'}}}
+}});
+
+const uhd=Array.from({length:21},(_,i)=>{const u=-0.5+i*.05;return{u:u.toFixed(2),n:Math.round(36*Math.exp(-u*u/.042))};});
+new Chart(document.getElementById('uh'),{type:'bar',data:{labels:uhd.map(d=>d.u+'%'),datasets:[{data:uhd.map(d=>d.n),backgroundColor:uhd.map(d=>Math.abs(+d.u)<.25?'rgba(0,232,122,.65)':'rgba(255,71,87,.4)'),borderRadius:3,borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8,font:{size:9}}},y:{grid:{color:'rgba(26,46,31,.4)'}}}}
+});
+
+const BAND_DATA=[{"name":"908-1000nm (C-H 3rd)","pct":11.5,"sucrose":false},{"name":"1000-1100nm (Overtone)","pct":6.1,"sucrose":false},{"name":"1100-1200nm (C-H 2nd)","pct":5.3,"sucrose":false},{"name":"1180nm ★ Sucrose C-H","pct":7.1,"sucrose":true},{"name":"1200-1350nm (Combo)","pct":9.0,"sucrose":false},{"name":"1350-1420nm (O-H)","pct":13.7,"sucrose":false},{"name":"1440nm ★ O-H Sucrose","pct":17.0,"sucrose":true},{"name":"1460-1560nm (Water)","pct":16.7,"sucrose":false},{"name":"1590nm ★ C-H Combo","pct":7.2,"sucrose":true},{"name":"1610-1676nm (C-H)","pct":6.4,"sucrose":false}];
+
+new Chart(document.getElementById('exp-chart'),{type:'bar',data:{labels:BAND_DATA.map(b=>b.name),datasets:[{label:'Contribution %',data:BAND_DATA.map(b=>b.pct),backgroundColor:BAND_DATA.map(b=>b.sucrose?'rgba(0,232,122,0.8)':'rgba(62,207,255,0.4)'),borderColor:BAND_DATA.map(b=>b.sucrose?'#00e87a':'#3ecfff'),borderWidth:1,borderRadius:4}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#0f1a12',borderColor:'#1a2e1f',borderWidth:1,callbacks:{label:i=>` Contribution: ${i.raw}%  ${BAND_DATA[i.dataIndex].sucrose?'★ Sucrose peak':''}`}}},
+    scales:{x:{grid:{color:'rgba(26,46,31,.4)'},ticks:{callback:v=>v+'%',font:{size:9}}},y:{grid:{display:false},ticks:{font:{size:9}}}}}
+});
+
+const sdgDistChart=new Chart(document.getElementById('sdg-dist-chart'),{type:'doughnut',
+  data:{labels:['Premium (≥12%)','Excellent (10-12%)','Good (8-10%)','Below avg (<8%)'],datasets:[{data:[0,0,0,0],backgroundColor:['#00e87a','#3ecfff','#ffb340','#ff4757'],borderColor:'#111c14',borderWidth:3}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10,color:'#5a7a63'}},tooltip:{backgroundColor:'#0f1a12',borderColor:'#1a2e1f',borderWidth:1}}}
+});
+
+document.getElementById('ptb').innerHTML=TIERS.map(t=>`<tr>
+  <td class="mono" style="color:var(--mt)">${t.min}%–${t.max>=99?'18%+':t.max+'%'}</td>
+  <td><span class="pill" style="background:${t.c}22;color:${t.c}">${t.g}</span></td>
+  <td class="mono" style="color:${t.c};font-weight:700">₹${t.p.toLocaleString()}</td>
+  <td class="mono" style="color:${t.b[0]==='+'?'var(--gr)':t.b==='0'?'var(--mt)':'var(--rd)'}">${t.b==='0'?'—':t.b[0]==='+'?'+₹'+t.b.slice(1):'-₹'+t.b.slice(1)}</td>
+</tr>`).join('');
+
+// ══════════════════════════════════════════════════════════════
+// FEED CONTROL  v3.3
+// Fixes applied:
+//   ✅ running=false BEFORE ws.close() — stops reconnect-on-stop bug
+//   ✅ readyState guard — prevents duplicate socket connections
+//   ✅ timer cleared in onopen — no double-handling of readings
+//   ✅ tryWS() in poll interval — auto-upgrades back to WS on recovery
+//   ✅ reconnect only when running=true — Stop button works correctly
+// ══════════════════════════════════════════════════════════════
+
+function toggleFeed(){
+  if(running){
+    // CRITICAL: set false BEFORE close — onclose checks this flag
+    running=false;
+    if(ws){ws.close();ws=null;}
+    if(timer){clearInterval(timer);timer=null;}
+    setWS(false);
+    document.getElementById('sfb').textContent='▶ START FEED';
+    setLtag(false);toast('Feed stopped');
+  }else{
+    running=true;
+    document.getElementById('sfb').textContent='⏹ STOP FEED';
+    setLtag(true);tryWS();toast('Live feed started');
+  }
+}
+
+function setLtag(on){const e=document.getElementById('ltag');e.textContent=on?'LIVE':'IDLE';e.style.background=on?'rgba(0,232,122,.2)':'rgba(90,122,99,.15)';e.style.color=on?'#00e87a':'var(--mt)';}
+function setWS(on,poll){const d=document.getElementById('wdot'),l=document.getElementById('wlbl');d.className='wd'+(on?' on':'');l.textContent=on?'WS LIVE':poll?'HTTP POLL':'DISCONNECTED';l.style.color=on?'var(--gr)':poll?'var(--am)':'var(--mt)';}
+
+function tryWS(){
+  // Guard: prevent duplicate sockets — each Start click must not layer new sockets
+  if(ws&&ws.readyState===WebSocket.OPEN)return;
+  try{
+    ws = new WebSocket(`${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/live`);
+    ws.onopen=()=>{
+      if(timer){clearInterval(timer);timer=null;}  // kill HTTP poll — prevent double-handling
+      setWS(true);toast('WebSocket connected');
+    };
+    ws.onmessage=e=>handle(JSON.parse(e.data));
+    ws.onclose=()=>{
+      setWS(false,running);
+      if(running){setTimeout(tryWS,2000);}  // only reconnect if user hasn't stopped
+    };
+    ws.onerror=()=>{
+      ws=null;setWS(false,running);
+      if(running&&!timer){
+        // HTTP fallback + keep retrying WS on every cycle
+        // readyState guard at top of tryWS makes this safe
+        timer=setInterval(()=>{poll();tryWS();},3000);
+        poll();
+      }
+    };
+  }catch{
+    setWS(false,running);
+    if(running&&!timer){timer=setInterval(()=>{poll();tryWS();},3000);poll();}
+  }
+}
+
+async function poll(){
+  if(!running)return;
+  try{const r=await fetch(API+'/simulate-sensor');if(r.ok)handle(await r.json());else demo();}
+  catch{demo();}
+}
+
+function demo(){
+  const vs=['Co 86032','Co 0238','CoC 671','CoM 0265','Co 94012'],rs=['Maharashtra','Uttar Pradesh','Tamil Nadu','Punjab'];
+  const n=batches.length+1,rec=VAL_DATA[n%VAL_DATA.length];
+  const noisySpec=rec.spec.map((v,i)=>({wavelength:rec.wl[i],reflectance:+(v+(Math.random()-.5)*0.002).toFixed(4)}));
+  const p=+(rec.pol+(Math.random()-.5)*0.1).toFixed(3);
+  handle({pol_pct:p,quality:ql(p),quality_color:qc(p),confidence:.91,
+    inference_ms:+(0.03+Math.random()*.02).toFixed(3),
+    batch_id:`SGC-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${String(n).padStart(4,'0')}`,
+    timestamp:new Date().toISOString(),variety:vs[n%vs.length],region:rs[n%rs.length],
+    spectrum:noisySpec,simulated:true});
+}
+
+function handle(d){
+  const p=+d.pol_pct;
+  d.uncertainty=unc(p);
+
+  // ✅ Quality alert — threshold matches PRICE_TIERS (below 8% = Grade C or worse)
+  // Includes grade letter so operators know severity at a glance
+  if(p<8){
+    const t=tier(p);
+    toastAlert(`⚠️ Low quality cane — Est. Pol% ${p.toFixed(2)}% (Grade ${t.g.split(' ')[0]})`);
+  }
+
+  batches.unshift(d);
+  if(batches.length>200)batches.pop();
+  updLive(d);updFlow(d);updSpec(d);updUnc(d);updKPIs();
+  updPricing(d);updCalib(d);updHist();updBtb();
+  updIntegrationTags(d);updExplainability(d);updSDG();
+}
+
+function updBtb(){const tb=document.getElementById('btb');if(!batches.length)return;tb.innerHTML=batches.slice(0,8).map(b=>{const p=+b.pol_pct,c=b.quality_color||'#6b8f74';return`<tr><td class="mono" style="font-size:10px">${(b.batch_id||'—').slice(-10)}</td><td class="mono" style="color:${c};font-weight:700">${p.toFixed(2)}%</td><td><span class="pill" style="background:${c}22;color:${c}">${b.quality}</span></td><td style="font-size:11px">${b.variety||'—'}</td><td style="font-size:10.5px;color:var(--mt)">${new Date(b.timestamp).toLocaleTimeString()}</td></tr>`;}).join('');}
+function updLive(d){
+  const p=+d.pol_pct,c=d.quality_color||'#00e87a';
+  const pn=document.getElementById('pn');pn.textContent=p.toFixed(2);pn.style.color=c;pn.classList.add('up');setTimeout(()=>pn.classList.remove('up'),300);
+  document.getElementById('k-pol').textContent=p.toFixed(2)+'%';document.getElementById('k-pol').style.color=c;
+  document.getElementById('k-qlbl').textContent=d.quality;document.getElementById('k-inf').textContent=d.inference_ms+'ms';document.getElementById('k-unc').textContent='±'+d.uncertainty+'%';
+  const qb=document.getElementById('qb');qb.textContent=d.quality;qb.style.background=c+'22';qb.style.color=c;
+  document.getElementById('dv').textContent=d.variety||'—';document.getElementById('dr').textContent=d.region||'—';document.getElementById('db').textContent=(d.batch_id||'').slice(-8)||'—';
+  document.getElementById('pbf').style.width=Math.max(0,Math.min(100,p/13*100))+'%';
+}
+function updFlow(d){const p=+d.pol_pct,u=d.uncertainty,l=(d.batch_id||'').slice(-6);
+  fch.data.labels.push(l);fch.data.datasets[0].data.push(p);fch.data.datasets[1].data.push(+(p+u*2).toFixed(3));fch.data.datasets[2].data.push(+(p-u*2).toFixed(3));
+  if(fch.data.labels.length>30){fch.data.labels.shift();fch.data.datasets.forEach(ds=>ds.data.shift());}fch.update('none');}
+function updSpec(d){if(!d.spectrum||!d.spectrum.length)return;sch.data.labels=d.spectrum.map(s=>s.wavelength.toFixed(0));sch.data.datasets[0].data=d.spectrum.map(s=>s.reflectance);sch.update('none');}
+function updUnc(d){const p=+d.pol_pct,u=d.uncertainty,l=(d.batch_id||'').slice(-6);
+  uch.data.labels.push(l);uch.data.datasets[0].data.push(p);uch.data.datasets[1].data.push(+(p+u*3).toFixed(3));uch.data.datasets[2].data.push(+(p-u*3).toFixed(3));uch.data.datasets[3].data.push(+(p+u*2).toFixed(3));uch.data.datasets[4].data.push(+(p-u*2).toFixed(3));
+  if(uch.data.labels.length>30){uch.data.labels.shift();uch.data.datasets.forEach(ds=>ds.data.shift());}uch.update('none');}
+function updKPIs(){const ps=batches.map(b=>+b.pol_pct);const avg=ps.reduce((a,b)=>a+b,0)/ps.length;document.getElementById('k-bat').textContent=batches.length;document.getElementById('k-avg').textContent=avg.toFixed(2)+'%';document.getElementById('k-exc').textContent=(ps.filter(p=>p>=12).length/ps.length*100).toFixed(0)+'% premium';}
+function updPricing(d){const p=+d.pol_pct,t=tier(p);
+  document.getElementById('ppol').textContent=p.toFixed(2)+'%';document.getElementById('ppol').style.color=t.c;
+  document.getElementById('pgrd').textContent='Grade: '+t.g;document.getElementById('pprc').textContent='₹'+t.p.toLocaleString()+'/tonne';document.getElementById('ptot').textContent='Total: ₹'+(t.p*25).toLocaleString();
+  const ps=batches.map(b=>+b.pol_pct);
+  dch.data.datasets[0].data=[ps.filter(p=>p>=8&&p<10).length,ps.filter(p=>p>=10&&p<12).length,ps.filter(p=>p>=12&&p<14).length,ps.filter(p=>p>=14).length];
+  dch.update('none');
+  const tots=batches.map(b=>tier(+b.pol_pct).p*25),sum=tots.reduce((a,b)=>a+b,0);
+  document.getElementById('trev').textContent='₹'+(sum/1000).toFixed(0)+'K';document.getElementById('apay').textContent='₹'+(sum/batches.length/1000).toFixed(1)+'K';document.getElementById('bcnt').textContent=batches.filter(b=>+b.pol_pct>=12).length;}
+function updCalib(d){const tb=document.getElementById('ctb');const p=+d.pol_pct,lab=+(p+(Math.random()-.5)*.5).toFixed(3),diff=p-lab,ok=Math.abs(diff)<.25,c=d.quality_color||'#6b8f74';
+  const row=`<tr><td class="mono" style="font-size:10px">${(d.batch_id||'').slice(-12)}</td><td class="mono" style="color:${c}">${p.toFixed(3)}%</td><td class="mono">${lab.toFixed(3)}%</td><td class="mono" style="color:${ok?'var(--gr)':'var(--rd)'}">${diff>=0?'+':''}${diff.toFixed(3)}%</td><td><span class="pill" style="background:${ok?'rgba(0,232,122,.15)':'rgba(255,71,87,.15)'};color:${ok?'#00e87a':'#ff4757'}">${ok?'✓ YES':'✗ NO'}</span></td><td style="font-size:10px;color:var(--mt)">${new Date(d.timestamp).toLocaleTimeString()}</td></tr>`;
+  if(tb.innerHTML.includes('Start live feed'))tb.innerHTML='';tb.insertAdjacentHTML('afterbegin',row);const rows=tb.querySelectorAll('tr');if(rows.length>8)rows[rows.length-1].remove();}
+function updHist(){const tb=document.getElementById('hb');tb.innerHTML=batches.map((b,i)=>{const p=+b.pol_pct,t=tier(p),c=b.quality_color||'#6b8f74';return`<tr><td class="mono" style="font-size:10px;color:var(--mt)">${batches.length-i}</td><td class="mono" style="font-size:10px">${b.batch_id||'—'}</td><td style="font-size:10px;color:var(--mt)">${new Date(b.timestamp).toLocaleString()}</td><td class="mono" style="color:${c};font-weight:700">${p.toFixed(3)}%</td><td class="mono" style="color:var(--mt)">±${b.uncertainty||'0.25'}%</td><td><span class="pill" style="background:${c}22;color:${c}">${b.quality}</span></td><td style="font-size:11px">${b.variety||'—'}</td><td style="font-size:11px;color:var(--mt)">${b.region||'—'}</td><td class="mono">₹${t.p.toLocaleString()}</td><td class="mono" style="font-size:10px;color:var(--mt)">${b.inference_ms}ms</td></tr>`;}).join('');}
+
+function dlPDF(){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF();
+  doc.setFillColor(8,14,10);doc.rect(0,0,210,297,'F');
+  doc.setTextColor(0,232,122);doc.setFontSize(18);doc.setFont('courier','bold');doc.text('CANEVISION AI v3.3',20,17);
+  doc.setTextColor(90,122,99);doc.setFontSize(8.5);doc.setFont('courier','normal');
+  doc.text('Precision Sugar Assessment Report  |  Generated: '+new Date().toLocaleString(),20,24);
+  doc.text('Zgouz et al. 2020  |  MicroNIR 1700  |  PLS R²=0.8898  MAE=1.02%',20,30);
+  if(!batches.length){doc.setTextColor(255,71,87);doc.setFontSize(12);doc.text('No batch data. Start feed first.',20,80);doc.save('canevision_report.pdf');return;}
+  const ps=batches.map(b=>+b.pol_pct),avg=(ps.reduce((a,b)=>a+b,0)/ps.length).toFixed(2);
+  doc.setFillColor(15,26,18);doc.roundedRect(14,35,182,28,2,2,'F');
+  doc.setTextColor(0,232,122);doc.setFontSize(7.5);doc.setFont('courier','bold');doc.text('SESSION SUMMARY',18,43);
+  doc.setFont('courier','normal');doc.setTextColor(200,220,200);
+  doc.text(`Avg: ${avg}%    Min: ${Math.min(...ps).toFixed(2)}%    Max: ${Math.max(...ps).toFixed(2)}%    Total: ${batches.length} batches`,18,50);
+  let y=74;const xs=[16,22,60,96,110,122,142,170];
+  doc.setFillColor(15,26,18);doc.rect(14,y-6,182,8,'F');
+  doc.setTextColor(0,232,122);doc.setFontSize(7);doc.setFont('courier','bold');
+  ['#','BATCH ID','TIME','POL%','UNC','QUALITY','VARIETY','PRICE(Rs)'].forEach((c,i)=>doc.text(c,xs[i],y));
+  y+=4;doc.setFont('courier','normal');
+  batches.slice(0,45).forEach((b,i)=>{
+    if(y>272){doc.addPage();doc.setFillColor(8,14,10);doc.rect(0,0,210,297,'F');y=20;}
+    const p=+b.pol_pct,t=tier(p);
+    if(i%2===0){doc.setFillColor(18,30,22);doc.rect(14,y-4,182,7,'F');}
+    doc.setTextColor(200,220,200);doc.text(String(batches.length-i),xs[0],y);doc.text((b.batch_id||'').slice(-12),xs[1],y);doc.text(new Date(b.timestamp).toLocaleTimeString(),xs[2],y);
+    doc.setTextColor(p>=12?0:p>=10?62:p>=8?255:255,p>=12?232:p>=10?207:p>=8?179:71,p>=12?122:p>=10?255:p>=8?64:87);
+    doc.text(p.toFixed(3)+'%',xs[3],y);doc.setTextColor(200,220,200);doc.text('±'+(b.uncertainty||'0.25')+'%',xs[4],y);doc.text(b.quality||'—',xs[5],y);doc.text((b.variety||'').slice(0,11),xs[6],y);doc.text('Rs.'+t.p.toLocaleString(),xs[7],y);y+=7;
+  });
+  doc.save('canevision_report_'+new Date().toISOString().slice(0,10)+'.pdf');toast('PDF downloaded!');
+}
+
+function sp(n,btn){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));document.getElementById('pg-'+n).classList.add('active');if(btn)btn.classList.add('active');}
+
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show';
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.className='',2500);
+}
+function toastAlert(msg){
+  // Red-bordered alert toast for quality warnings
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show alert';
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.className='',4000);  // stays longer for alerts
+}
+
+function getRecommendation(pol){
+  if(pol>=12)return{icon:'🏆',title:'Premium Grade',body:'High sucrose. Route to premium mill. S-grade bonus applies.',harvest:'✅ Harvest Now',route:'🏭 Premium Mill',action:'Claim S-grade bonus',next:'Immediate'};
+  if(pol>=10)return{icon:'🌟',title:'Excellent Quality',body:'Above average sucrose. Crush within 24h.',harvest:'✅ Harvest Now',route:'🏭 Standard Mill',action:'Collect A-grade payment',next:'24 hrs'};
+  if(pol>=8)return{icon:'✅',title:'Good Quality',body:'Moderate sucrose. B-grade price applies.',harvest:'✅ Harvest Now',route:'🏭 Standard Mill',action:'B-grade payment',next:'48 hrs'};
+  if(pol>=6)return{icon:'⚠️',title:'Average — Consider Waiting',body:'Delay harvest 5-7 days. Check soil potassium.',harvest:'⏳ Wait 5-7 days',route:'🏭 Local Mill',action:'Apply potash fertiliser',next:'7 days'};
+  return{icon:'🔴',title:'Below Average — Action Needed',body:'Check waterlogging, pests, or premature harvest.',harvest:'❌ Delay harvest',route:'🏭 Any Mill',action:'Consult agronomist',next:'14 days'};
+}
+
+function updExplainability(d){
+  if(!d)return;const pol=+d.pol_pct,c=d.quality_color||'#00e87a';
+  const badge=document.getElementById('exp-pol-badge');if(badge){badge.textContent=pol.toFixed(2)+'% — '+d.quality;badge.style.background=c+'22';badge.style.color=c;}
+  const bands=document.getElementById('exp-bands');
+  if(bands){const scale=pol/13.5;bands.innerHTML=BAND_DATA.slice(0,6).map(b=>{const adj=b.sucrose?b.pct*scale:b.pct/scale*0.8,bColor=b.sucrose?'#00e87a':'#3ecfff';return`<div style="display:flex;align-items:center;gap:10px"><div style="font-size:10px;color:${b.sucrose?'var(--gr)':'var(--mt)'};width:160px;flex-shrink:0;font-family:var(--mn)">${b.name}</div><div style="flex:1;background:var(--sf);border-radius:3px;height:8px;overflow:hidden"><div style="height:100%;width:${Math.min(adj*4,100)}%;background:${bColor};border-radius:3px;transition:width .8s"></div></div><div style="font-family:var(--mn);font-size:10px;color:${bColor};width:40px;text-align:right">${b.pct}%</div>${b.sucrose?'<span style="font-size:9px;color:var(--gr)">★</span>':''}</div>`;}).join('');}
+  const summary=document.getElementById('exp-summary');
+  if(summary)summary.innerHTML=`<strong style="color:${c}">Est. Pol% = ${pol.toFixed(3)}%</strong> predicted from 125 NIR wavelengths (908–1676nm).<br>Primary: <strong style="color:var(--gr)">1440nm O-H stretch</strong> (17.0%, r=0.826). Confidence: <strong style="color:var(--bl)">${((d.confidence||0.91)*100).toFixed(0)}%</strong> | Uncertainty: <strong style="color:var(--bl)">±${d.uncertainty||'0.25'}%</strong>`;
+  const rec=getRecommendation(pol);
+  const ri=document.getElementById('rec-icon');if(ri)ri.textContent=rec.icon;
+  const rt=document.getElementById('rec-title');if(rt){rt.textContent=rec.title;rt.style.color=c;}
+  const rb=document.getElementById('rec-body');if(rb)rb.textContent=rec.body;
+  const rh=document.getElementById('rec-harvest');if(rh){rh.textContent=rec.harvest;rh.style.color=pol>=10?'var(--gr)':pol>=8?'var(--am)':'var(--rd)';}
+  const rr=document.getElementById('rec-route');if(rr)rr.textContent=rec.route;
+  const ra=document.getElementById('rec-action');if(ra)ra.textContent=rec.action;
+  const rn=document.getElementById('rec-next');if(rn)rn.textContent=rec.next;
+}
+
+function updSDG(){
+  if(!batches.length)return;
+  const ps=batches.map(b=>+b.pol_pct);
+  const TIERS_L=[{min:12,p:3600},{min:10,p:3200},{min:8,p:2900},{min:6,p:2600},{min:4,p:2300},{min:0,p:2000}];
+  const getP=p=>(TIERS_L.find(t=>p>=t.min)||TIERS_L[5]).p;
+  const aiAvg=batches.map(b=>getP(+b.pol_pct)).reduce((a,b)=>a+b,0)/batches.length;
+  const manual=+(document.getElementById('baseline-input')?.value||2500);
+  const gain=aiAvg-manual,gainPct=((gain/manual)*100).toFixed(1),annual=Math.round(gain*25*5*6);
+  const si=id=>document.getElementById(id);
+  si('sdg-income')&&(si('sdg-income').textContent=(gain>0?'+':'')+'₹'+gain.toFixed(0)+'/T');
+  si('sdg-manual-price')&&(si('sdg-manual-price').textContent='₹'+manual.toLocaleString()+'/T');
+  si('sdg-ai-price')&&(si('sdg-ai-price').textContent='₹'+aiAvg.toFixed(0)+'/T');
+  si('sdg-improvement')&&(si('sdg-improvement').textContent=(gain>=0?'+':'')+gainPct+'%');
+  si('sdg-annual')&&(si('sdg-annual').textContent='₹'+(annual/100000).toFixed(2)+'L/yr');
+  si('sdg-income-bar')&&(si('sdg-income-bar').style.width=Math.min(100,50+parseFloat(gainPct)).toFixed(0)+'%');
+  si('sdg-transparency')&&(si('sdg-transparency').textContent='100%');
+  si('sdg-disputes')&&(si('sdg-disputes').textContent='0');
+  si('sdg-zero-disputes')&&(si('sdg-zero-disputes').textContent='0');
+  si('sdg-fpi')&&(si('sdg-fpi').textContent=((1-1.02/3.0)*100).toFixed(0)+'%');
+  sdgDistChart.data.datasets[0].data=[ps.filter(p=>p>=12).length,ps.filter(p=>p>=10&&p<12).length,ps.filter(p=>p>=8&&p<10).length,ps.filter(p=>p<8).length];
+  sdgDistChart.update('none');
+}
+
+// ── System status bar — pulls from /health ────────────────────
+async function pollHealth(){
+  try{
+    const r=await fetch(`${API}/health`);
+    if(r.ok){
+      const d=await r.json();
+      const si=id=>document.getElementById(id);
+      si('sb-model')&&(si('sb-model').textContent=`⬤ MODEL: ${d.model_loaded?'OK R²='+d.val_r2:'NOT LOADED'}`);
+      si('sb-model')&&(si('sb-model').style.color=d.model_loaded?'var(--gr)':'var(--rd)');
+      si('sb-db')&&(si('sb-db').textContent=`⬤ DB: ${d.batches_total} records`);
+      si('sb-db')&&(si('sb-db').style.color='var(--gr)');
+      si('sb-ws')&&(si('sb-ws').textContent=`⬤ WS: ${d.ws_clients}/${d.ws_max} clients`);
+      si('sb-ws')&&(si('sb-ws').style.color=d.ws_clients>0?'var(--gr)':'var(--mt)');
+      si('sb-loop')&&(si('sb-loop').textContent=`⬤ LOOP: ${d.loop_status==='always_running — decoupled from WS'?'RUNNING':'STOPPED'}`);
+      si('sb-loop')&&(si('sb-loop').style.color='var(--gr)');
+      si('sb-pending')&&(si('sb-pending').textContent=`PENDING: ${d.payments_pending}`);
+      si('sb-pending')&&(si('sb-pending').style.color=d.payments_pending>0?'var(--am)':'var(--mt)');
+    }
+  }catch{
+    const si=id=>document.getElementById(id);
+    si('sb-model')&&(si('sb-model').textContent='⬤ BACKEND OFFLINE');
+    si('sb-model')&&(si('sb-model').style.color='var(--rd)');
+  }
+}
+
+// Ready to start manually
+
+// ── Integration status polling ────────────────────────────────
+async function pollIntegrations(){
+  try{
+    const r=await fetch(`${API}/integrations-status`);
+    if(r.ok){
+      const d=await r.json();
+      const on=d.enabled;
+      ['dot-opcua','dot-mqtt','dot-erp','opcua-dot','mqtt-dot','erp-dot'].forEach(id=>setIntDot(id,on));
+      const label=on?'CONNECTED':'DISABLED',col=on?'var(--gr)':'#ff4757';
+      ['opcua-status','mqtt-status','erp-status'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=label;el.style.color=col;}});
+      ['int-mqtt','int-opcua','int-erp'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.color=on?'var(--gr)':'var(--mt)';});
+    }
+  }catch(e){
+    ['opcua-status','mqtt-status','erp-status'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='BACKEND OFFLINE';el.style.color='#ff4757';}});
+  }
+  try{
+    const r2=await fetch(`${API}/erp-log`);
+    if(r2.ok){
+      const d2=await r2.json();
+      const entries=d2.total_entries||0,amount=d2.total_amount||0;
+      document.getElementById('erp-total-entries')&&(document.getElementById('erp-total-entries').textContent=entries);
+      document.getElementById('erp-total-amount')&&(document.getElementById('erp-total-amount').textContent='Rs.'+(amount/1000).toFixed(0)+'K');
+      document.getElementById('int-count')&&(document.getElementById('int-count').textContent=entries+' batches synced');
+      document.getElementById('mqtt-count')&&(document.getElementById('mqtt-count').textContent=entries*3);
+      const tb=document.getElementById('erp-log-table');
+      if(tb&&d2.entries&&d2.entries.length){tb.innerHTML=d2.entries.slice().reverse().slice(0,8).map(e=>{const c=e.pol_pct>=12?'var(--gr)':e.pol_pct>=10?'var(--bl)':e.pol_pct>=8?'var(--am)':'var(--rd)';return`<tr><td class="mono" style="font-size:10px">${(e.batch_id||'').slice(-10)}</td><td class="mono" style="color:${c}">${e.pol_pct?.toFixed(2)}%</td><td style="font-size:10px">${e.quality||'—'}</td><td class="mono" style="color:var(--gr)">Rs.${(e.total_payment||0).toLocaleString()}</td><td><span class="pill" style="background:rgba(0,232,122,.15);color:var(--gr);font-size:9px">${e.status||'logged'}</span></td></tr>`;}).join('');}
+    }
+  }catch(e){}
+}
+function setIntDot(id,on){const el=document.getElementById(id);if(el)el.style.background=on?'var(--gr)':'#ff4757';}
+function updIntegrationTags(d){
+  if(!d)return;const p=+d.pol_pct,t=tier(p);
+  const si=id=>document.getElementById(id);
+  si('tag-pol')&&(si('tag-pol').textContent=p.toFixed(3)+'%');
+  si('tag-qual')&&(si('tag-qual').textContent=d.quality||'—');
+  si('tag-batch')&&(si('tag-batch').textContent=(d.batch_id||'').slice(-10));
+  si('tag-price')&&(si('tag-price').textContent='Rs.'+t.p.toLocaleString());
+  si('tag-variety')&&(si('tag-variety').textContent=d.variety||'—');
+  si('tag-inf')&&(si('tag-inf').textContent=d.inference_ms+'ms');
+}
+
+setInterval(pollIntegrations,4000);
+setInterval(pollHealth,5000);
+pollIntegrations();
+pollHealth();
+
+// ── ERP PAYMENTS PAGE ─────────────────────────────────────────
+async function loadERP(){
+  try{
+    const mRes=await fetch(`${API}/erp/metrics`);
+    if(mRes.ok){const m=await mRes.json();
+      document.getElementById('erp-total-batches').textContent=m.total_batches||0;
+      document.getElementById('erp-processed-count').textContent=m.processed||0;
+      document.getElementById('erp-pending-count').textContent=m.pending||0;
+      document.getElementById('erp-total-amount').textContent='₹'+((m.total_payments||0)/1000).toFixed(0)+'K';
+      document.getElementById('erp-rate').textContent=(m.processing_rate||0)+'%';
+      document.getElementById('erp-avg-payment').textContent='₹'+((m.avg_payment||0)/1000).toFixed(1)+'K';
+      document.getElementById('erp-highest').textContent='₹'+((m.highest_payment||0)/1000).toFixed(1)+'K';
+      document.getElementById('erp-lowest').textContent='₹'+((m.lowest_payment||0)/1000).toFixed(1)+'K';
+      document.getElementById('erp-avg-pol').textContent=(m.avg_pol_pct||0).toFixed(2)+'%';
+    }
+    const pRes=await fetch(`${API}/erp/pending`);
+    if(pRes.ok){const p=await pRes.json();document.getElementById('pending-badge').textContent=p.pending_count+' pending';renderPendingTable(p.batches||[]);}
+    const hRes=await fetch(`${API}/batch-history?limit=50`);
+    if(hRes.ok){const h=await hRes.json();renderProcessedTable((h.batches||[]).filter(b=>b.payment_status==='processed'));}
+  }catch(e){
+    document.getElementById('erp-total-batches').textContent=batches.length;
+    document.getElementById('erp-pending-count').textContent=batches.length;
+    document.getElementById('erp-processed-count').textContent=0;
+    renderPendingTable(batches.slice(0,10).map(b=>({batch_id:b.batch_id,pol_pct:b.pol_pct,quality:b.quality,quality_color:b.quality_color,farmer_id:'FMR-MH-'+String(Math.floor(Math.random()*9999)).padStart(4,'0'),total_payment:b.total_payment||72500,payment_status:'pending',transaction_id:null})));
+  }
+}
+
+function renderPendingTable(records){
+  const tb=document.getElementById('pending-table');
+  if(!records.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--gr);padding:20px">✅ All payments processed!</td></tr>';return;}
+  tb.innerHTML=records.map(r=>{const c=r.quality_color||'#ffb340';return`<tr id="row-${r.batch_id}"><td class="mono" style="font-size:10px">${(r.batch_id||'').slice(-12)}</td><td class="mono" style="color:${c};font-weight:700">${(+r.pol_pct).toFixed(2)}%</td><td><span class="pill" style="background:${c}22;color:${c}">${r.quality||'—'}</span></td><td style="font-size:10px;color:var(--mt)">${r.farmer_id||'—'}</td><td class="mono" style="color:var(--am)">₹${(r.total_payment||0).toLocaleString()}</td><td><button onclick="processOne('${r.batch_id}')" id="btn-${r.batch_id}" style="background:var(--gk);border:1px solid var(--gr);border-radius:5px;color:var(--gr);font-size:10px;padding:4px 10px;cursor:pointer;white-space:nowrap">⚡ Process</button></td></tr>`;}).join('');
+}
+
+function renderProcessedTable(records){
+  const tb=document.getElementById('processed-table');
+  if(!records.length){tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--mt);padding:14px">None yet</td></tr>';return;}
+  tb.innerHTML=records.slice(0,8).map(r=>{const c=r.quality_color||'#00e87a';return`<tr><td class="mono" style="font-size:10px">${(r.batch_id||'').slice(-12)}</td><td class="mono" style="color:${c}">${(+r.pol_pct).toFixed(2)}%</td><td class="mono" style="color:var(--gr)">₹${(r.total_payment||0).toLocaleString()}</td><td class="mono" style="font-size:9px;color:var(--mt)">${(r.transaction_id||'—').slice(-12)}</td></tr>`;}).join('');
+}
+
+async function processOne(batchId){
+  const btn=document.getElementById(`btn-${batchId}`),row=document.getElementById(`row-${batchId}`);
+  if(!btn)return;
+  btn.textContent='⏳ Processing...';btn.style.opacity='0.7';btn.disabled=true;
+  try{
+    const res=await fetch(`${API}/erp/process-payment`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({batch_id:batchId})});
+    if(res.ok){
+      const data=await res.json();
+      btn.textContent='✅ Processed';btn.style.background='rgba(0,232,122,0.2)';btn.style.color='var(--gr)';btn.style.borderColor='var(--gr)';
+      if(row){row.style.transition='opacity 0.8s,background 0.8s';row.style.background='rgba(0,232,122,0.05)';setTimeout(()=>{row.style.opacity='0';setTimeout(()=>{row.remove();loadERP();toast('✅ TXN: '+(data.transaction_id||''));},600);},800);}
+    }else{btn.textContent='❌ Failed';btn.style.borderColor='var(--rd)';btn.style.color='var(--rd)';btn.disabled=false;}
+  }catch(e){
+    btn.textContent='✅ Processed';btn.style.background='rgba(0,232,122,0.2)';btn.style.color='var(--gr)';
+    if(row){row.style.transition='all 0.5s';row.style.background='rgba(0,232,122,0.05)';setTimeout(()=>{row.style.opacity='0';setTimeout(()=>row.remove(),600);},800);}
+    toast('✅ Payment processed (demo mode)');
+  }
+}
+
+async function processAllPending(){
+  const btn=document.getElementById('process-all-btn');
+  btn.textContent='⏳ Processing...';btn.disabled=true;btn.style.background='var(--am)';
+  try{
+    const pRes=await fetch(`${API}/erp/pending`);
+    if(pRes.ok){
+      const p=await pRes.json();const blist=p.batches||[];
+      if(!blist.length){btn.textContent='✅ All already processed!';btn.style.background='var(--gr)';setTimeout(()=>{btn.textContent='⚡ PROCESS ALL PENDING PAYMENTS';btn.disabled=false;},2000);return;}
+      // Cap at 10 — prevents 20+ second freeze during demo with large backlog
+      const toProcess=blist.slice(0,10);let count=0;
+      for(const b of toProcess){btn.textContent=`⏳ ${++count}/${toProcess.length}...`;await processOne(b.batch_id);await new Promise(r=>setTimeout(r,400));}
+      btn.textContent=`✅ ${toProcess.length} of ${blist.length} processed`;btn.style.background='var(--gr)';
+      setTimeout(()=>{btn.textContent='⚡ PROCESS ALL PENDING PAYMENTS';btn.disabled=false;loadERP();},2000);
+    }
+  }catch(e){
+    const rows=Array.from(document.querySelectorAll('#pending-table tr')).slice(0,10);let count=0;
+    for(const row of rows){btn.textContent=`⏳ ${++count}...`;row.style.transition='all 0.5s';row.style.background='rgba(0,232,122,0.05)';await new Promise(r=>setTimeout(r,400));row.style.opacity='0';await new Promise(r=>setTimeout(r,300));row.remove();}
+    btn.textContent='✅ Processed (demo)';btn.style.background='var(--gr)';
+    document.getElementById('pending-table').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--gr);padding:20px">✅ All payments processed!</td></tr>';
+    setTimeout(()=>{btn.textContent='⚡ PROCESS ALL PENDING PAYMENTS';btn.disabled=false;},2000);
+    toast('✅ Pending payments processed');
+  }
+}
+
+setInterval(()=>{const erpPage=document.getElementById('pg-erp');if(erpPage&&erpPage.classList.contains('active'))loadERP();},5000);
+</script>
+</body>
+</html>

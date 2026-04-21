@@ -43,7 +43,7 @@ Traditional laboratory testing takes **2–3 hours**, while this system delivers
 ## 🛠️ Tech Stack
 
 * **Backend:** FastAPI (Python)
-* **ML:** Regression-based model (abstracted in demo)
+* **ML:** PLS Regression-based model 
 * **Frontend:** HTML, CSS, JavaScript
 * **Deployment:** Railway
 * **Containerization:** Docker

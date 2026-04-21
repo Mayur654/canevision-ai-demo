@@ -1,66 +1,77 @@
-# 🌾 CaneVision AI
-### Real-Time NIR-Based Sugarcane Quality & Pricing System
-**"Precision from sensor to payment — in seconds."**
+# 🌾 CaneVision AI (Demo)
+
+### Real-Time Sugarcane Quality Prediction System
+
+**"Precision from sensor to decision — in seconds."**
+
+---
+
+## 🔗 Live Demo
+
+https://canevisionai-production.up.railway.app/
 
 ---
 
 ## 🚀 Overview
-CaneVision AI is an industrial-grade platform designed to revolutionize the sugar industry. By leveraging **NIR (Near-Infrared) Spectroscopy** and **Machine Learning**, the system predicts **Estimated Pol% (sugar content)** in under 1 second, replacing traditional laboratory methods that take 2–3 hours.
 
-### Key Value Propositions
-- 💰 **Fair Pricing**: Immediate, data-driven payments for farmers.
-- ⚡ **Real-Time Analysis**: Direct integration with conveyor sensors.
-- 📉 **Waste Reduction**: Non-destructive testing with zero chemicals.
-- 🔗 **Full Integration**: Works with SCADA (OPC-UA), IoT (MQTT), and ERP (SAP B1).
+CaneVision AI is an AI-driven system designed to predict sugarcane quality (Pol%) in real-time using spectral data.
+
+Traditional laboratory testing takes **2–3 hours**, while this system delivers results in **under 1 second**, enabling faster, transparent, and data-driven pricing decisions in industrial environments.
 
 ---
 
-## 🧠 System Architecture
-The system is built on a **Decoupled Architecture** ensuring 24/7 industrial reliability:
-1. **Edge Layer**: NIR Sensors (MicroNIR 1700) capture reflectance spectra.
-2. **AI Core**: FastAPI backend running **PLS Regression (ISO 12099)**.
-3. **Integration Layer**: Live data broadcast via WebSockets and Industrial Protocols.
-4. **Insight UI**: A sleek, dark-mode dashboard for mill operators and management.
+## ⚡ Key Features
+
+* ⚡ Real-time prediction (<1 sec)
+* 💰 Automated quality-based pricing
+* 📊 Interactive dashboard visualization
+* 🔁 Simulated sensor data pipeline
+* 🌐 Deployed and accessible online
+
+---
+
+## 🧠 System Workflow
+
+1. Spectral data (simulated in this demo) is generated
+2. FastAPI backend processes input
+3. ML model predicts sugar content (Pol%)
+4. System assigns quality grade and pricing
+5. Results are displayed on the dashboard
 
 ---
 
 ## 🛠️ Tech Stack
-| Layer | technology |
-| --- | --- |
-| **Backend** | Python & FastAPI |
-| **ML Model** | Scikit-Learn (PLS Regression) |
-| **Database** | SQLite via SQLAlchemy |
-| **Industrial** | OPC-UA (SCADA) & MQTT (IoT) |
-| **Frontend** | Vanilla JS, Chart.js, HTML5/CSS3 |
-| **Deployment** | Docker & Railway/Render |
+
+* **Backend:** FastAPI (Python)
+* **ML:** Regression-based model (abstracted in demo)
+* **Frontend:** HTML, CSS, JavaScript
+* **Deployment:** Railway
+* **Containerization:** Docker
 
 ---
 
-## 📊 Scientific Basis
-- **Standard**: ICUMSA Method GS7-15
-- **Accuracy**: R² = 0.89 | MAE = 1.02%
-- **Peaks**: Sucrose detection at 1180nm, 1440nm, and 1590nm.
+## 📸 Demo
+
+![Dashboard](demo/image.png)
+![Batch History](demo/image-1.png)
+![ERP Payments](demo/image-2.png)
 
 ---
 
-## 🌍 Sustainable Development Goals (SDG)
-CaneVision is committed to the UN 2030 Agenda:
-- ✅ **SDG 2 (Zero Hunger)**: Increases farmer income by ₹570 Cr/year via transparent pricing.
-- ✅ **SDG 8 (Decent Work)**: Eliminates quality-based payment disputes.
-- ✅ **SDG 9 (Innovation)**: Modernizes sugar mills with AI-driven testing.
-- ✅ **SDG 12 (Responsible Production)**: Chemical-free, non-destructive sample verification.
+## ⚠️ Note
+
+This is a simplified demo version.
+Core machine learning models, datasets, and industrial integrations are not included.
 
 ---
 
-## 🔧 Installation & Setup
-```bash
-# Build the Docker container
-docker build -t canevision-ai .
+## 👥 Contributors
 
-# Run the system
-docker run -p 8000:8000 canevision-ai
-```
-*The platform will be available at http://localhost:8000*
+* **Mayur Adhalage** — Backend development, ML pipeline, deployment
+* **Poorva Padave** — Frontend development and UI design
 
 ---
-**Team PM-Core | PCU Ideathon 3.0**
+
+## 🏆 Achievement
+
+Developed during **PCU Ideathon 3.0**
